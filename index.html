@@ -1437,3 +1437,82 @@
               <div><div class="stat-val">${posts.length}</div><div class="stat-lbl">पोस्ट</div></div>
               <div><div class="stat-val">${profile.followers}</div><div c
 ⁰⁰
+          ><div class="stat-lbl">फ़ॉलोअर्स</div></div>
+        <div><div class="stat-val">${esc(profile.following ?? 0)}</div><div class="stat-lbl">फ़ॉलोइंग</div></div>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <div style="font-weight:700;font-size:15px;">${esc(profile.name || "")}</div>
+      <div class="muted-note">@${esc(profile.username || "")}</div>
+      ${profile.bio ? `<p style="margin:8px 0 0;font-size:14px;">${esc(profile.bio)}</p>` : ""}
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="pill-btn ${profileSubTab === "posts" ? "active" : ""}" onclick="profileSubTab='posts';renderProfile();">पोस्ट (${posts.length})</button>
+        <button class="pill-btn ${profileSubTab === "saved" ? "active" : ""}" onclick="profileSubTab='saved';renderProfile();">सेव (${savedPosts.length})</button>
+      </div>
+    </div>
+    <div class="explore-grid">
+      ${
+        listToShow.length > 0
+          ? listToShow.map((p) => `
+              <div class="grid-tile" onclick="switchTab('home')">
+                ${
+                  p.mediaType === "image" && p.mediaData
+                    ? `<img src="${p.mediaData}" alt="profile-post" />`
+                    : p.mediaType === "video"
+                      ? `🎬 वीडियो<br/>${esc((p.text || "").slice(0, 24))}`
+                      : esc((p.text || "पोस्ट").slice(0, 42))
+                }
+              </div>
+            `).join("")
+          : `<div class="card card-pad" style="grid-column:1/-1;">दिखाने के लिए कोई पोस्ट नहीं है।</div>`
+      }
+    </div>
+  `;
+}
+
+function renderCurrentTab() {
+  if (currentTab === "home") {
+    renderHome();
+  } else if (currentTab === "explore") {
+    if (typeof renderExplore === "function") renderExplore();
+    else renderHome();
+  } else if (currentTab === "create") {
+    if (typeof renderCreate === "function") renderCreate();
+    else renderHome();
+  } else if (currentTab === "reels") {
+    if (typeof renderReels === "function") renderReels();
+    else renderHome();
+  } else if (currentTab === "profile") {
+    renderProfile();
+  } else if (currentTab === "activity") {
+    if (typeof renderActivity === "function") renderActivity();
+    else renderHome();
+  } else if (currentTab === "messages") {
+    if (typeof renderMessages === "function") renderMessages();
+    else renderHome();
+  } else {
+    renderHome();
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab || "home";
+
+  document.querySelectorAll(".bottom-nav .nav-item").forEach((btn) => {
+    btn.classList.remove("active");
+  });
+
+  const activeNav = document.getElementById("nav-" + currentTab);
+  if (activeNav) {
+    activeNav.classList.add("active");
+  }
+
+  renderCurrentTab();
+}
+
+if (typeof renderStories === "function") renderStories();
+if (typeof updateBadge === "function") updateBadge();
+switchTab(currentTab || "home");
+</script>
+</body>
+</html>
