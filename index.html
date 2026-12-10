@@ -2699,6 +2699,391 @@ function renderZmCameraFeature() {
 }
 
 setTimeout(renderZmCameraFeature, 340);
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ज़ियाग्राम (Ziyagram)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f4f5f7; color: #111; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: #fff; border-bottom: 1px solid #e5e7eb;
+      padding: 10px 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: #0b57d0; margin-right: auto; }
+    .search-box {
+      flex: 1; min-width: 170px; padding: 7px 10px;
+      border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;
+    }
+    button {
+      padding: 7px 11px; border: none; border-radius: 8px;
+      background: #0b57d0; color: #fff; font-size: 13px; cursor: pointer;
+    }
+    button.secondary { background: #e5e7eb; color: #111; }
+    .container { max-width: 680px; margin: 14px auto; padding: 0 12px 60px; }
+    .card, .panel {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+      padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px; background: #eef4ff; color: #0b57d0;
+      padding: 3px 8px; border-radius: 999px; font-weight: 600;
+    }
+    .zm-video-ai-panel {
+      margin-top: 10px; padding: 10px; border-radius: 10px;
+      background: #f8fafc; border: 1px dashed #cbd5e1;
+    }
+    .zm-ai-result { margin-top: 8px; font-size: 13px; line-height: 1.5; }
+    .comment-item {
+      font-size: 13px; background: #f9fafb; padding: 6px 9px;
+      border-radius: 7px; margin-top: 6px; border: 1px solid #f1f5f9;
+    }
+    .profile-box input {
+      padding: 6px 9px; border: 1px solid #d1d5db; border-radius: 7px; font-size: 13px;
+    }
+    video, img.captured-img {
+      width: 100%; max-height: 300px; object-fit: cover;
+      border-radius: 10px; margin-top: 8px; background: #000;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">ज़ियाग्राम</div>
+    <input id="searchInput" class="search-box" type="text" placeholder="पोस्ट या रील खोजें..." />
+    <button id="openCameraBtn" type="button">📷 कैमरा</button>
+    <button id="toggleProfileBtn" class="secondary" type="button">प्रोफ़ाइल</button>
+  </header>
+
+  <div class="container">
+    <div id="cameraPanel" class="panel" style="display:none;">
+      <div class="row" style="justify-content:space-between;">
+        <strong>ज़ियाग्राम कैमरा</strong>
+        <button id="closeCameraBtn" class="secondary" type="button">बंद करें</button>
+      </div>
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <div class="row" style="margin-top:8px;">
+        <button id="snapPhotoBtn" type="button">फ़ोटो खींचें और पोस्ट जोड़ें</button>
+      </div>
+      <canvas id="cameraCanvas" style="display:none;"></canvas>
+    </div>
+
+    <div id="profilePanel" class="panel profile-box" style="display:none;">
+      <strong>आपकी प्रोफ़ाइल</strong>
+      <div class="row" style="margin-top:8px;">
+        <input id="profileNameInput" type="text" placeholder="आपका नाम" />
+        <button id="saveProfileBtn" type="button">सेव करें</button>
+      </div>
+      <div id="activityLog" style="margin-top:10px;font-size:12px;color:#4b5563;"></div>
+    </div>
+
+    <div id="feedContainer"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "ziyagram_state_v1";
+      const ZM_BACKEND_AI_URL = "https://YOUR-BACKEND-URL.onrender.com/api/video-idea";
+
+      const defaultState = {
+        userName: "ज़िया यूज़र",
+        activity: ["ज़ियाग्राम लोड हुआ"],
+        posts: [
+          {
+            id: "p1",
+            author: "रिया",
+            tag: "रील • संगीत",
+            title: "शाम की धूप और नया रीमिक्स बीट",
+            caption: "आज की छोटी सी रील—कैसा लगा हुक और म्यूज़िक?",
+            audio: "ट्रेंडिंग लो-फ़ाई बीट #1",
+            image: "",
+            likes: 12,
+            comments: ["बहुत बढ़िया रील है!"]
+          },
+          {
+            id: "p2",
+            author: "राम",
+            tag: "क्रिएटर टिप",
+            title: "पहले 3 सेकंड में दर्शकों को कैसे रोकें",
+            caption: "साफ़ टाइटल, तेज़ कट और काम की बात से वॉच-टाइम बढ़ता है।",
+            audio: "ओरिजिनल वॉइसओवर",
+            image: "",
+            likes: 8,
+            comments: ["काम की टिप शेयर करने के लिए धन्यवाद।"]
+          }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            userName: parsed.userName || defaultState.userName,
+            activity: Array.isArray(parsed.activity) ? parsed.activity : defaultState.activity,
+            posts: Array.isArray(parsed.posts) && parsed.posts.length ? parsed.posts : defaultState.posts
+          };
+        } catch (_) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      window.logZmActivity = function (msg) {
+        state.activity.unshift(`${new Date().toLocaleTimeString("hi-IN")} - ${msg}`);
+        state.activity = state.activity.slice(0, 15);
+        saveState();
+        renderActivity();
+      };
+
+      function renderActivity() {
+        const logEl = document.getElementById("activityLog");
+        if (!logEl) return;
+        logEl.innerHTML = state.activity.map((item) => `<div>• ${item}</div>`).join("");
+      }
+
+      function generateLocalIdea(topic, goal) {
+        const clean = topic.slice(0, 80) || "नया वीडियो";
+        return [
+          `हुक (0-3s): "${clean}" — इसे मिस मत करना!`,
+          `उद्देश्य (${goal || "कैप्शन व हैशटैग"}): सरल भाषा में मुख्य बात रखें और अंत में सवाल पूछें।`,
+          `ऑडियो सुझाव: हल्का बैकग्राउंड बीट रखें ताकि आवाज़ साफ़ सुनाई दे।`,
+          `हैशटैग: #ज़ियाग्राम #रील्स #क्रिएटर #हिंदी`
+        ].join("\n");
+      }
+
+      async function fetchAiIdeaFromBackend(topic, goal) {
+        if (!ZM_BACKEND_AI_URL || ZM_BACKEND_AI_URL.includes("YOUR-BACKEND-URL")) {
+          throw new Error("बैकएंड सर्वर URL अभी सेट नहीं किया गया है।");
+        }
+        const res = await fetch(ZM_BACKEND_AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic: String(topic || "").trim(), goal: String(goal || "").trim() })
+        });
+        if (!res.ok) throw new Error("सर्वर से जवाब नहीं मिल सका।");
+        const data = await res.json();
+        return data && data.result ? String(data.result) : "कोई सुझाव नहीं मिला।";
+      }
+
+      window.attachZmBackendAiToCards = function () {
+        const panels = document.querySelectorAll(".zm-video-ai-panel");
+        panels.forEach((panel, idx) => {
+          if (panel.querySelector(".zm-backend-ai-btn")) return;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "zm-backend-ai-btn";
+          btn.textContent = "🌐 सर्वर AI";
+          btn.style.cssText =
+            "margin-left:6px;padding:4px 9px;border:none;border-radius:7px;background:#0b57d0;color:#fff;font-size:11px;cursor:pointer;";
+
+          const headerRow = panel.firstElementChild;
+          if (headerRow) headerRow.appendChild(btn);
+          else panel.prepend(btn);
+
+          btn.onclick = async function (ev) {
+            ev.stopPropagation();
+            const card = panel.closest(".post-card") || panel.parentElement;
+            const rawText = card ? (card.innerText || "") : `वीडियो ${idx + 1}`;
+            const cleanTopic = rawText
+              .replace(/🤖 वीडियो AI असिस्टेंट|🌐 सर्वर AI|AI आइडिया बनाएं|दोबारा बनाएं/g, "")
+              .trim()
+              .slice(0, 300);
+
+            const goal = prompt("सर्वर AI से क्या चाहिए?", "वायरल कैप्शन, हुक और हैशटैग");
+            if (goal === null) return;
+
+            const resultBox = panel.querySelector(".zm-ai-result");
+            if (resultBox) {
+              resultBox.innerHTML = `<span style="color:#555;">सर्वर AI से सुझाव लाया जा रहा है...</span>`;
+            }
+
+            try {
+              const aiText = await fetchAiIdeaFromBackend(cleanTopic, goal);
+              if (resultBox) {
+                resultBox.innerHTML = `<div style="white-space:pre-line;color:#111;">${aiText}</div>`;
+              }
+              window.logZmActivity("सर्वर AI से वीडियो सुझाव लिया गया");
+            } catch (err) {
+              if (resultBox) {
+                resultBox.innerHTML = `<span style="color:#b00020;">${err.message || "सर्वर AI अभी उपलब्ध नहीं है।"}</span>`;
+              }
+            }
+          };
+        });
+      };
+
+      function renderFeed() {
+        const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        const feedEl = document.getElementById("feedContainer");
+        const filtered = state.posts.filter((p) => {
+          if (!query) return true;
+          return (
+            p.title.toLowerCase().includes(query) ||
+            p.caption.toLowerCase().includes(query) ||
+            p.author.toLowerCase().includes(query) ||
+            p.tag.toLowerCase().includes(query)
+          );
+        });
+
+        feedEl.innerHTML = filtered
+          .map(
+            (post) => `
+          <div class="card post-card" data-id="${post.id}">
+            <div class="row" style="justify-content:space-between;">
+              <div><strong>${post.author}</strong> <span class="badge">${post.tag}</span></div>
+              <span style="font-size:12px;color:#6b7280;">ऑडियो: ${post.audio}</span>
+            </div>
+            <h3 style="margin:8px 0 4px;font-size:16px;">${post.title}</h3>
+            <p style="margin:0 0 8px;font-size:14px;color:#374151;">${post.caption}</p>
+            ${post.image ? `<img class="captured-img" src="${post.image}" alt="कैप्चर फ़ोटो" />` : ""}
+
+            <div class="row" style="margin-top:8px;">
+              <button type="button" class="secondary like-btn" data-id="${post.id}">👍 लाइक (${post.likes})</button>
+              <input type="text" class="comment-input" data-id="${post.id}" placeholder="कमेंट लिखें..." style="flex:1;min-width:140px;padding:6px 9px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;" />
+              <button type="button" class="comment-btn" data-id="${post.id}">भेजें</button>
+            </div>
+
+            <div class="comments-list">
+              ${post.comments.map((c) => `<div class="comment-item">${c}</div>`).join("")}
+            </div>
+
+            <div class="zm-video-ai-panel">
+              <div class="row" style="justify-content:space-between;">
+                <strong style="font-size:13px;">🤖 वीडियो AI असिस्टेंट</strong>
+                <div>
+                  <button type="button" class="local-ai-btn" data-id="${post.id}" style="padding:4px 9px;font-size:11px;">AI आइडिया बनाएं</button>
+                </div>
+              </div>
+              <div class="zm-ai-result" id="ai-res-${post.id}"></div>
+            </div>
+          </div>`
+          )
+          .join("");
+
+        feedEl.querySelectorAll(".like-btn").forEach((btn) => {
+          btn.onclick = () => {
+            const p = state.posts.find((x) => x.id === btn.dataset.id);
+            if (!p) return;
+            p.likes += 1;
+            saveState();
+            window.logZmActivity(`${p.title} को लाइक किया`);
+            renderFeed();
+          };
+        });
+
+        feedEl.querySelectorAll(".comment-btn").forEach((btn) => {
+          btn.onclick = () => {
+            const input = feedEl.querySelector(`.comment-input[data-id="${btn.dataset.id}"]`);
+            const text = (input && input.value || "").trim();
+            if (!text) return;
+            const p = state.posts.find((x) => x.id === btn.dataset.id);
+            if (!p) return;
+            p.comments.push(`${state.userName}: ${text}`);
+            saveState();
+            window.logZmActivity(`कमेंट जोड़ा: ${text.slice(0, 30)}`);
+            renderFeed();
+          };
+        });
+
+        feedEl.querySelectorAll(".local-ai-btn").forEach((btn) => {
+          btn.onclick = () => {
+            const p = state.posts.find((x) => x.id === btn.dataset.id);
+            const box = document.getElementById(`ai-res-${btn.dataset.id}`);
+            if (!p || !box) return;
+            box.innerHTML = `<div style="white-space:pre-line;color:#111;">${generateLocalIdea(`${p.title} - ${p.caption}`, "हुक और कैप्शन")}</div>`;
+            window.logZmActivity(`लोकल AI आइडिया बनाया: ${p.title}`);
+          };
+        });
+
+        window.attachZmBackendAiToCards();
+      }
+
+      let streamRef = null;
+      const cameraPanel = document.getElementById("cameraPanel");
+      const videoEl = document.getElementById("cameraVideo");
+
+      document.getElementById("openCameraBtn").onclick = async () => {
+        cameraPanel.style.display = "block";
+        try {
+          streamRef = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+          videoEl.srcObject = streamRef;
+          window.logZmActivity("ज़ियाग्राम कैमरा खोला गया");
+        } catch (_) {
+          window.logZmActivity("कैमरा अनुमति नहीं मिली या उपलब्ध नहीं है");
+        }
+      };
+
+      document.getElementById("closeCameraBtn").onclick = () => {
+        if (streamRef) {
+          streamRef.getTracks().forEach((t) => t.stop());
+          streamRef = null;
+        }
+        cameraPanel.style.display = "none";
+      };
+
+      document.getElementById("snapPhotoBtn").onclick = () => {
+        if (!videoEl.videoWidth) return;
+        const canvas = document.getElementById("cameraCanvas");
+        canvas.width = videoEl.videoWidth;
+        canvas.height = videoEl.videoHeight;
+        canvas.getContext("2d").drawImage(videoEl, 0, 0);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+
+        state.posts.unshift({
+          id: "p_" + Date.now(),
+          author: state.userName,
+          tag: "कैमरा पोस्ट",
+          title: "लाइव कैमरे से ली गई फ़ोटो",
+          caption: "ज़ियाग्राम कैमरे से तुरंत जोड़ी गई पोस्ट।",
+          audio: "कैमरा स्नैप",
+          image: dataUrl,
+          likes: 1,
+          comments: []
+        });
+        saveState();
+        window.logZmActivity("कैमरे से नई पोस्ट जोड़ी गई");
+        renderFeed();
+      };
+
+      const profilePanel = document.getElementById("profilePanel");
+      const nameInput = document.getElementById("profileNameInput");
+      nameInput.value = state.userName;
+
+      document.getElementById("toggleProfileBtn").onclick = () => {
+        profilePanel.style.display = profilePanel.style.display === "none" ? "block" : "none";
+        renderActivity();
+      };
+
+      document.getElementById("saveProfileBtn").onclick = () => {
+        const val = (nameInput.value || "").trim();
+        if (!val) return;
+        state.userName = val;
+        saveState();
+        window.logZmActivity(`प्रोफ़ाइल नाम बदलकर "${val}" किया गया`);
+      };
+
+      document.getElementById("searchInput").oninput = renderFeed;
+
+      renderFeed();
+      renderActivity();
+    })();
+  </script>
+</body>
+</html>
 
 
 })();
