@@ -2258,6 +2258,237 @@ function renderZmMediaAudioUI() {
 }
 
 setTimeout(renderZmMediaAudioUI, 220);
+function filterZmFeedByQuery(queryText) {
+  const q = String(queryText || "").trim().toLowerCase();
+  const cards = document.querySelectorAll(
+    ".post-card, .feed-card, .reel-card, .reels-card, .story-item, .story-card, article"
+  );
+
+  cards.forEach((card) => {
+    if (!q) {
+      card.style.display = "";
+      return;
+    }
+    const text = (card.innerText || card.textContent || "").toLowerCase();
+    card.style.display = text.includes(q) ? "" : "none";
+  });
+}
+
+function renderZmSearchBar() {
+  if (document.getElementById("zm-search-wrapper")) return;
+
+  const wrapper = document.createElement("div");
+  wrapper.id = "zm-search-wrapper";
+  wrapper.style.cssText =
+    "display:flex;gap:6px;padding:8px 10px;margin:8px;background:#f7f7f7;border:1px solid #e0e0e0;border-radius:10px;align-items:center;";
+
+  wrapper.innerHTML = `
+    <input id="zm-search-input" type="text" placeholder="पोस्ट, रील, स्टोरी या गाना खोजें..." style="flex:1;padding:6px 10px;border:1px solid #ccc;border-radius:8px;font-size:13px;background:#fff;" />
+    <button id="zm-search-clear" type="button" style="padding:6px 10px;border:none;border-radius:8px;background:#e5e5e5;color:#222;font-size:12px;cursor:pointer;">साफ़ करें</button>
+  `;
+
+  const targetTop =
+    document.querySelector("main, .main-content, .feed-container, .app-container") ||
+    document.body;
+  targetTop.insertBefore(wrapper, targetTop.firstChild);
+
+  const input = document.getElementById("zm-search-input");
+  const clearBtn = document.getElementById("zm-search-clear");
+
+  input.addEventListener("input", function () {
+    filterZmFeedByQuery(input.value);
+  });
+
+  clearBtn.addEventListener("click", function () {
+    input.value = "";
+    filterZmFeedByQuery("");
+  });
+}
+
+setTimeout(renderZmSearchBar, 260);
+const ZM_HIDDEN_ITEMS_KEY = "ziya_mangeram_hidden_items_v1";
+const ZM_CUSTOM_CAPTIONS_KEY = "ziya_mangeram_custom_captions_v1";
+
+function loadZmJsonMap(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveZmJsonMap(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) {}
+}
+
+function renderZmManageCardButtons() {
+  const hiddenMap = loadZmJsonMap(ZM_HIDDEN_ITEMS_KEY);
+  const captionMap = loadZmJsonMap(ZM_CUSTOM_CAPTIONS_KEY);
+
+  const cards = document.querySelectorAll(
+    ".post-card, .feed-card, .reel-card, .reels-card, article"
+  );
+
+  cards.forEach((card, idx) => {
+    const cardId =
+      card.getAttribute("data-reel-id") ||
+      card.getAttribute("data-post-id") ||
+      `manage_card_${idx}`;
+
+    if (hiddenMap[cardId]) {
+      card.style.display = "none";
+      return;
+    }
+
+    const captionTarget = card.querySelector(
+      ".caption, .post-caption, .reel-caption, p"
+    );
+    if (captionTarget && captionMap[cardId]) {
+      captionTarget.textContent = captionMap[cardId];
+    }
+
+    if (card.querySelector(".zm-card-manage-bar")) return;
+
+    const bar = document.createElement("div");
+    bar.className = "zm-card-manage-bar";
+    bar.style.cssText =
+      "display:flex;gap:6px;margin-top:6px;font-size:11px;";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.textContent = "✎ एडिट";
+    editBtn.style.cssText =
+      "padding:3px 8px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer;";
+    editBtn.onclick = function (ev) {
+      ev.stopPropagation();
+      const currentText = captionTarget ? captionTarget.textContent : "";
+      const updated = prompt("नया कैप्शन / टेक्स्ट लिखें:", currentText || "");
+      if (updated === null) return;
+      const clean = updated.trim();
+      if (clean) {
+        const nextCaptions = loadZmJsonMap(ZM_CUSTOM_CAPTIONS_KEY);
+        nextCaptions[cardId] = clean;
+        saveZmJsonMap(ZM_CUSTOM_CAPTIONS_KEY, nextCaptions);
+        if (captionTarget) captionTarget.textContent = clean;
+      }
+    };
+
+    const hideBtn = document.createElement("button");
+    hideBtn.type = "button";
+    hideBtn.textContent = "🗑 हटाएं";
+    hideBtn.style.cssText =
+      "padding:3px 8px;border:1px solid #f0c2c2;border-radius:6px;background:#fff5f5;color:#b00020;cursor:pointer;";
+    hideBtn.onclick = function (ev) {
+      ev.stopPropagation();
+      const nextHidden = loadZmJsonMap(ZM_HIDDEN_ITEMS_KEY);
+      nextHidden[cardId] = true;
+      saveZmJsonMap(ZM_HIDDEN_ITEMS_KEY, nextHidden);
+      card.style.display = "none";
+    };
+
+    bar.appendChild(editBtn);
+    bar.appendChild(hideBtn);
+    card.appendChild(bar);
+  });
+}
+
+setTimeout(renderZmManageCardButtons, 280);
+const ZM_PROFILE_META_KEY = "ziya_mangeram_profile_meta_v1";
+
+function loadZmProfileMeta() {
+  try {
+    const raw = localStorage.getItem(ZM_PROFILE_META_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object"
+      ? parsed
+      : { name: "", bio: "" };
+  } catch (e) {
+    return { name: "", bio: "" };
+  }
+}
+
+function saveZmProfileMeta(meta) {
+  try {
+    localStorage.setItem(ZM_PROFILE_META_KEY, JSON.stringify(meta));
+  } catch (e) {}
+}
+
+function renderZmProfileEditorPanel() {
+  const profileSection = document.querySelector(
+    "#profile, .profile-page, .profile-section, [data-tab='profile']"
+  );
+  if (!profileSection || document.getElementById("zm-profile-editor-box")) return;
+
+  const meta = loadZmProfileMeta();
+  const box = document.createElement("div");
+  box.id = "zm-profile-editor-box";
+  box.style.cssText =
+    "margin:12px 0;padding:10px;border:1px solid #e0e0e0;border-radius:10px;background:#fafafa;font-size:12px;";
+
+  box.innerHTML = `
+    <div style="font-weight:bold;margin-bottom:6px;">प्रोफ़ाइल जानकारी बदलें</div>
+    <div style="margin-bottom:6px;">
+      <input id="zm-prof-name" type="text" placeholder="आपका नाम" value="${meta.name || ""}" style="width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;" />
+    </div>
+    <div style="margin-bottom:8px;">
+      <input id="zm-prof-bio" type="text" placeholder="बायो लिखें..." value="${meta.bio || ""}" style="width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;" />
+    </div>
+    <button id="zm-prof-save" type="button" style="padding:6px 12px;border:none;border-radius:6px;background:#111;color:#fff;cursor:pointer;">प्रोफ़ाइल सेव करें</button>
+    <span id="zm-prof-status" style="margin-left:8px;color:green;"></span>
+  `;
+
+  profileSection.appendChild(box);
+
+  document.getElementById("zm-prof-save").onclick = function () {
+    const next = {
+      name: document.getElementById("zm-prof-name").value.trim(),
+      bio: document.getElementById("zm-prof-bio").value.trim()
+    };
+    saveZmProfileMeta(next);
+    const st = document.getElementById("zm-prof-status");
+    if (st) st.textContent = "सेव हो गया ✓";
+  };
+}
+
+setTimeout(renderZmProfileEditorPanel, 300);
+const ZM_ACTIVITY_KEY = "ziya_mangeram_activity_log_v1";
+
+window.logZmActivity = function (actionText) {
+  if (!actionText) return;
+  try {
+    const raw = localStorage.getItem(ZM_ACTIVITY_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const arr = Array.isArray(list) ? list : [];
+    arr.unshift({
+      text: String(actionText),
+      time: new Date().toLocaleString()
+    });
+    localStorage.setItem(ZM_ACTIVITY_KEY, JSON.stringify(arr.slice(0, 30)));
+  } catch (e) {}
+};
+window.resetZmEnhancementData = function () {
+  const keys = [
+    "ziya_mangeram_follow_state_v1",
+    "ziya_mangeram_saved_reels_v1",
+    "ziya_mangeram_story_music_v1",
+    "ziya_mangeram_media_audio_v1",
+    "ziya_mangeram_comments_v1",
+    "ziya_mangeram_hidden_items_v1",
+    "ziya_mangeram_custom_captions_v1",
+    "ziya_mangeram_profile_meta_v1",
+    "ziya_mangeram_activity_log_v1"
+  ];
+  keys.forEach((k) => {
+    try {
+      localStorage.removeItem(k);
+    } catch (e) {}
+  });
+  location.reload();
+};
 
 
 })();
