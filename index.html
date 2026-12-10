@@ -3166,8 +3166,24 @@ setTimeout(renderZmCameraFeature, 340);
   <div id="feedContainer"></div>
 </div>
 
+let streamRef = null;
+const cameraPanel = document.getElementById("cameraPanel");
+const videoEl = document.getElementById("cameraVideo");
 
-      document.getElementById("closeCameraBtn").onclick = () => {
+  const openCamBtn = document.getElementById("openCameraBtn");
+if (openCamBtn) {
+  openCamBtn.onclick = async () => {
+    cameraPanel.style.display = "block";
+    try {
+      streamRef = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      videoEl.srcObject = streamRef;
+      window.logZmActivity("ज़ियाग्राम कैमरा खोला गया");
+    } catch (_) {
+      window.logZmActivity("कैमरा अनुमति नहीं मिली या उपलब्ध नहीं है");
+    }
+  };
+}
+    document.getElementById("closeCameraBtn").onclick = () => {
         if (streamRef) {
           streamRef.getTracks().forEach((t) => t.stop());
           streamRef = null;
