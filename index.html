@@ -2489,6 +2489,216 @@ window.resetZmEnhancementData = function () {
   });
   location.reload();
 };
+const ZM_VIDEO_AI_KEY = "ziya_mangeram_video_ai_v1";
+
+function loadZmVideoAiMap() {
+  try {
+    const raw = localStorage.getItem(ZM_VIDEO_AI_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveZmVideoAiMap(map) {
+  try {
+    localStorage.setItem(ZM_VIDEO_AI_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+
+function generateLocalAiVideoSuggestions(contextText, userGoal) {
+  const base = String(contextText || "").trim() || "यह शानदार वीडियो";
+  const goal = String(userGoal || "").trim() || "वायरल रील कैप्शन और हुक";
+  const shortTopic = base.split(/\s+/).slice(0, 6).join(" ");
+
+  return {
+    hook: `रुको! "${shortTopic}" के पीछे की यह बात मिस मत करना 👀`,
+    caption: `${shortTopic} — ${goal}। आपको यह कैसा लगा, कमेंट में ज़रूर बताएं! ✨`,
+    hashtags: `#reels #trending #viral #shorts #creator #${shortTopic
+      .replace(/[^\p{L}\p{N}]+/gu, "")
+      .toLowerCase()
+      .slice(0, 14) || "video"}`,
+    audioIdea: "उत्साहवर्धक बीट / ट्रेंडिंग इंस्ट्रूमेंटल या हल्का वॉयसओवर"
+  };
+}
+
+function renderZmVideoAiTools() {
+  const aiMap = loadZmVideoAiMap();
+  const videoElements = document.querySelectorAll("video");
+
+  videoElements.forEach((vid, index) => {
+    const card =
+      vid.closest(".post-card, .feed-card, .reel-card, .reels-card, article") ||
+      vid.parentElement;
+    if (!card) return;
+
+    const vidId =
+      card.getAttribute("data-reel-id") ||
+      card.getAttribute("data-post-id") ||
+      vid.getAttribute("src") ||
+      `zm_video_${index}`;
+
+    let panel = card.querySelector(".zm-video-ai-panel");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.className = "zm-video-ai-panel";
+      panel.style.cssText =
+        "margin-top:8px;padding:8px;border:1px solid #dcdcdc;border-radius:10px;background:#fcfcff;font-size:12px;";
+      card.appendChild(panel);
+    }
+
+    const saved = aiMap[vidId];
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <strong>🤖 वीडियो AI असिस्टेंट</strong>
+        <button type="button" class="zm-ai-gen-btn" style="padding:4px 9px;border:none;border-radius:7px;background:#111;color:#fff;font-size:11px;cursor:pointer;">
+          ${saved ? "दोबारा बनाएं" : "AI आइडिया बनाएं"}
+        </button>
+      </div>
+      <div class="zm-ai-result" style="margin-top:6px;line-height:1.45;color:#222;">
+        ${
+          saved
+            ? `<div><strong>हुक:</strong> ${saved.hook}</div>
+               <div><strong>कैप्शन:</strong> ${saved.caption}</div>
+               <div><strong>ऑडियो सुझाव:</strong> ${saved.audioIdea}</div>
+               <div style="color:#0b57d0;">${saved.hashtags}</div>`
+            : `<span style="color:#666;">इस वीडियो के लिए कैप्शन, हुक, हैशटैग और ऑडियो आइडिया पाने के लिए बटन दबाएं।</span>`
+        }
+      </div>
+    `;
+
+    const genBtn = panel.querySelector(".zm-ai-gen-btn");
+    genBtn.onclick = function (ev) {
+      ev.stopPropagation();
+      const cardText = (card.innerText || "").replace("🤖 वीडियो AI असिस्टेंट", "").trim();
+      const customGoal = prompt(
+        "AI से क्या चाहिए? (जैसे: फनी कैप्शन, मोटिवेशनल हुक, या गाना सुझाव)",
+        "ट्रेंडिंग रील कैप्शन और हुक"
+      );
+      if (customGoal === null) return;
+
+      const generated = generateLocalAiVideoSuggestions(cardText, customGoal);
+      const nextMap = loadZmVideoAiMap();
+      nextMap[vidId] = generated;
+      saveZmVideoAiMap(nextMap);
+
+      if (typeof window.logZmActivity === "function") {
+        window.logZmActivity(`वीडियो (${vidId}) के लिए AI सुझाव तैयार किया`);
+      }
+      renderZmVideoAiTools();
+    };
+  });
+}
+
+setTimeout(renderZmVideoAiTools, 320);
+function renderZmCameraFeature() {
+  if (document.getElementById("zm-camera-box")) return;
+
+  const box = document.createElement("div");
+  box.id = "zm-camera-box";
+  box.style.cssText =
+    "margin:10px 8px;padding:10px;border:1px solid #dcdcdc;border-radius:12px;background:#fff;font-size:12px;";
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong>📷 ज़ियाग्राम कैमरा</strong>
+      <div style="display:flex;gap:6px;">
+        <button id="zm-cam-open" type="button" style="padding:5px 10px;border:none;border-radius:8px;background:#111;color:#fff;font-size:11px;cursor:pointer;">कैमरा खोलें</button>
+        <button id="zm-cam-snap" type="button" disabled style="padding:5px 10px;border:none;border-radius:8px;background:#0b57d0;color:#fff;font-size:11px;cursor:pointer;opacity:0.6;">फ़ोटो लें</button>
+        <button id="zm-cam-close" type="button" disabled style="padding:5px 10px;border:1px solid #ccc;border-radius:8px;background:#f5f5f5;color:#222;font-size:11px;cursor:pointer;opacity:0.6;">बंद करें</button>
+      </div>
+    </div>
+    <div id="zm-cam-stage" style="display:none;margin-top:8px;">
+      <video id="zm-cam-video" autoplay playsinline style="width:100%;max-height:260px;border-radius:10px;background:#000;object-fit:cover;"></video>
+      <canvas id="zm-cam-canvas" style="display:none;"></canvas>
+      <div id="zm-cam-preview-wrap" style="margin-top:8px;"></div>
+    </div>
+    <div id="zm-cam-status" style="margin-top:6px;color:#555;">कैमरा बंद है। शुरू करने के लिए "कैमरा खोलें" दबाएं।</div>
+  `;
+
+  const target =
+    document.querySelector("main, .main-content, .feed-container, .app-container") ||
+    document.body;
+  target.insertBefore(box, target.firstChild);
+
+  const openBtn = document.getElementById("zm-cam-open");
+  const snapBtn = document.getElementById("zm-cam-snap");
+  const closeBtn = document.getElementById("zm-cam-close");
+  const stage = document.getElementById("zm-cam-stage");
+  const video = document.getElementById("zm-cam-video");
+  const canvas = document.getElementById("zm-cam-canvas");
+  const previewWrap = document.getElementById("zm-cam-preview-wrap");
+  const statusEl = document.getElementById("zm-cam-status");
+
+  let activeStream = null;
+
+  function stopCamera() {
+    if (activeStream) {
+      activeStream.getTracks().forEach((track) => track.stop());
+      activeStream = null;
+    }
+    video.srcObject = null;
+    stage.style.display = "none";
+    snapBtn.disabled = true;
+    snapBtn.style.opacity = "0.6";
+    closeBtn.disabled = true;
+    closeBtn.style.opacity = "0.6";
+    statusEl.textContent = "कैमरा बंद कर दिया गया।";
+  }
+
+  openBtn.onclick = async function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      statusEl.textContent = "इस ब्राउज़र या कनेक्शन पर कैमरा उपलब्ध नहीं है।";
+      return;
+    }
+
+    try {
+      stopCamera();
+      statusEl.textContent = "कैमरा अनुमति मांगी जा रही है...";
+      activeStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false
+      });
+      video.srcObject = activeStream;
+      stage.style.display = "block";
+      snapBtn.disabled = false;
+      snapBtn.style.opacity = "1";
+      closeBtn.disabled = false;
+      closeBtn.style.opacity = "1";
+      statusEl.textContent = "कैमरा चालू है ✓";
+      if (typeof window.logZmActivity === "function") {
+        window.logZmActivity("ज़ियाग्राम कैमरा खोला गया");
+      }
+    } catch (err) {
+      statusEl.textContent = "कैमरा नहीं खुल सका (अनुमति दें या जांचें)।";
+    }
+  };
+
+  snapBtn.onclick = function () {
+    if (!activeStream || !video.videoWidth) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+
+    previewWrap.innerHTML = `
+      <div style="font-size:11px;margin-bottom:4px;color:#222;"><strong>खींची गई फ़ोटो:</strong></div>
+      <img src="${dataUrl}" alt="Captured photo" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;border:1px solid #ddd;" />
+    `;
+    statusEl.textContent = "फ़ोटो कैप्चर हो गई ✓";
+    if (typeof window.logZmActivity === "function") {
+      window.logZmActivity("ज़ियाग्राम कैमरे से फ़ोटो ली गई");
+    }
+  };
+
+  closeBtn.onclick = function () {
+    stopCamera();
+  };
+}
+
+setTimeout(renderZmCameraFeature, 340);
 
 
 })();
