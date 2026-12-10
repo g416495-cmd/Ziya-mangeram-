@@ -1778,6 +1778,212 @@ function renderCurrentTab() {
   }
 
   setTimeout(runEnhancements, 120);
+const SAVED_REELS_KEY = "ziya_mangeram_saved_reels_v1";
+
+function loadSavedReels() {
+  try {
+    const raw = localStorage.getItem(SAVED_REELS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveSavedReels(list) {
+  try {
+    localStorage.setItem(SAVED_REELS_KEY, JSON.stringify(list));
+  } catch (e) {}
+}
+
+function getReelsSourceList() {
+  if (typeof reels !== "undefined" && Array.isArray(reels) && reels.length > 0) {
+    return reels;
+  }
+  if (typeof posts !== "undefined" && Array.isArray(posts)) {
+    return posts.filter(
+      (p) => p && (p.type === "reel" || p.kind === "reel" || p.isReel || p.video || p.videoUrl)
+    );
+  }
+  return [];
+}
+
+function getReelIdAt(index, card) {
+  const list = getReelsSourceList();
+  const item = list[index];
+  if (item && typeof item.id !== "undefined") return String(item.id);
+  if (card && card.getAttribute("data-reel-id")) return String(card.getAttribute("data-reel-id"));
+  return `reel_${index}`;
+}
+
+function getReelTitleAt(index, reelId) {
+  const list = getReelsSourceList();
+  const item = list[index];
+  if (item) {
+    return String(item.title || item.caption || item.text || item.desc || `रील #${index + 1}`).trim();
+  }
+  return `रील (${reelId})`;
+}
+
+window.toggleSaveReel = function (reelId) {
+  const idStr = String(reelId ?? "");
+  if (!idStr) return;
+
+  const saved = loadSavedReels();
+  const idx = saved.indexOf(idStr);
+  let isNowSaved = false;
+
+  if (idx === -1) {
+    saved.push(idStr);
+    isNowSaved = true;
+  } else {
+    saved.splice(idx, 1);
+    isNowSaved = false;
+  }
+
+  saveSavedReels(saved);
+
+  if (typeof renderCurrentTab === "function") renderCurrentTab();
+  else setTimeout(runExtendedEnhancements, 0);
+
+  if (typeof showToast === "function") {
+    showToast(isNowSaved ? "रील सेव हो गई" : "सेव्ड रील से हटाई गई");
+  }
+};
+
+function syncFollowCountsInProfile() {
+  const followState = loadFollowState();
+  if (typeof profile === "object" && profile !== null) {
+    if (typeof profile.followers === "undefined") profile.followers = 0;
+    profile.following = followState.followingUsers.length;
+  }
+}
+
+function enhanceReelsSaveButtonsUI() {
+  const saved = loadSavedReels();
+  const cards = document.querySelectorAll(".reel-card, .reels-card, [data-reel-id], .video-card");
+
+  cards.forEach((card, index) => {
+    if (card.dataset.zmReelSaveBtn === "1") return;
+    card.dataset.zmReelSaveBtn = "1";
+
+    const reelId = getReelIdAt(index, card);
+    const isSaved = saved.includes(String(reelId));
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "zm-save-reel-btn";
+    btn.textContent = isSaved ? "सेव्ड ✓" : "सेव करें";
+    btn.style.cssText =
+      "margin-left:8px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;" +
+      (isSaved
+        ? "background:#111;color:#fff;border:1px solid #111;"
+        : "background:#efefef;color:#111;border:1px solid #ccc;");
+
+    btn.onclick = function (ev) {
+      ev.stopPropagation();
+      window.toggleSaveReel(reelId);
+    };
+
+    const actionBar = card.querySelector(".reel-actions, .post-actions, .card-actions") || card;
+    actionBar.appendChild(btn);
+  });
+}
+
+function renderSavedReelsSectionInProfile() {
+  const isProfileTab =
+    (typeof currentTab !== "undefined" && currentTab === "profile") ||
+    Boolean(document.querySelector(".profile-top, .stats-row"));
+  if (!isProfileTab) return;
+
+  const profileRoot =
+    document.querySelector("#profile-area, #profile-view, .profile-container, .profile-top")?.parentElement ||
+    document.body;
+  if (!profileRoot || profileRoot.querySelector("#zm-saved-reels-section")) return;
+
+  const savedIds = loadSavedReels();
+  const list = getReelsSourceList();
+
+  const section = document.createElement("div");
+  section.id = "zm-saved-reels-section";
+  section.style.cssText =
+    "margin:12px;padding:12px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.08);";
+
+  const heading = document.createElement("div");
+  heading.textContent = `सेव्ड रील्स (${savedIds.length})`;
+  heading.style.cssText = "font-weight:700;font-size:15px;margin-bottom:8px;";
+  section.appendChild(heading);
+
+  if (savedIds.length === 0) {
+    const emptyNote = document.createElement("div");
+    emptyNote.textContent = "अभी कोई रील सेव नहीं की गई है।";
+    emptyNote.style.cssText = "font-size:13px;color:#666;";
+    section.appendChild(emptyNote);
+  } else {
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;flex-direction:column;gap:8px;";
+
+    savedIds.forEach((id, idx) => {
+      const matchedIndex = list.findIndex((item, i) => String(item?.id ?? `reel_${i}`) === String(id));
+      const title = getReelTitleAt(matchedIndex >= 0 ? matchedIndex : idx, id);
+
+      const row = document.createElement("div");
+      row.style.cssText =
+        "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:#f7f7f7;";
+
+      const label = document.createElement("span");
+      label.textContent = title;
+      label.style.cssText = "font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.textContent = "हटाएं";
+      removeBtn.style.cssText =
+        "padding:3px 9px;border-radius:8px;border:1px solid #ddd;background:#fff;font-size:12px;cursor:pointer;flex-shrink:0;";
+      removeBtn.onclick = function () {
+        window.toggleSaveReel(id);
+      };
+
+      row.appendChild(label);
+      row.appendChild(removeBtn);
+      wrap.appendChild(row);
+    });
+
+    section.appendChild(wrap);
+  }
+
+  profileRoot.appendChild(section);
+}
+
+function runExtendedEnhancements() {
+  syncFollowCountsInProfile();
+  enhanceReelsSaveButtonsUI();
+  renderSavedReelsSectionInProfile();
+}
+
+if (typeof renderReels === "function") {
+  const origRenderReels = renderReels;
+  window.renderReels = function (...args) {
+    const res = origRenderReels.apply(this, args);
+    setTimeout(runExtendedEnhancements, 0);
+    return res;
+  };
+  renderReels = window.renderReels;
+}
+
+if (typeof renderProfile === "function") {
+  const origRenderProfileExt = renderProfile;
+  window.renderProfile = function (...args) {
+    syncFollowCountsInProfile();
+    const res = origRenderProfileExt.apply(this, args);
+    setTimeout(runExtendedEnhancements, 0);
+    return res;
+  };
+  renderProfile = window.renderProfile;
+}
+
+setTimeout(runExtendedEnhancements, 150);
+
 })();
 
 
