@@ -1493,7 +1493,292 @@ function renderCurrentTab() {
   } else {
     renderHome();
   }
-}
+}(function () {
+  const FOLLOW_STORAGE_KEY = "ziya_mangeram_follow_state_v1";
+
+  function loadFollowState() {
+    try {
+      const raw = localStorage.getItem(FOLLOW_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          followingUsers: Array.isArray(parsed.followingUsers) ? parsed.followingUsers : [],
+          userCounts: parsed.userCounts && typeof parsed.userCounts === "object" ? parsed.userCounts : {}
+        };
+      }
+    } catch (e) {}
+    return { followingUsers: [], userCounts: {} };
+  }
+
+  function saveFollowState(state) {
+    try {
+      localStorage.setItem(FOLLOW_STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function persistAppData() {
+    try {
+      if (typeof saveData === "function") saveData();
+      else if (typeof saveState === "function") saveState();
+      else if (typeof posts !== "undefined") {
+        localStorage.setItem("ziya_posts", JSON.stringify(posts));
+      }
+    } catch (e) {}
+  }
+
+  function getUserKey(post) {
+    if (!post) return "ziya-user";
+    return String(post.username || post.handle || post.author || post.user || "ziya-user").trim();
+  }
+
+  function getDisplayUserName(post) {
+    if (!post) return "ज़िया यूज़र";
+    return String(post.author || post.user || post.name || post.username || "ज़िया यूज़र").trim();
+  }
+
+  window.toggleFollowUser = function (encodedKey, encodedName) {
+    const userKey = decodeURIComponent(encodedKey || "");
+    const userName = decodeURIComponent(encodedName || "यूज़र");
+    if (!userKey) return;
+
+    const state = loadFollowState();
+    const idx = state.followingUsers.indexOf(userKey);
+    const currentCount = Number(state.userCounts[userKey] ?? 0);
+
+    if (idx === -1) {
+      state.followingUsers.push(userKey);
+      state.userCounts[userKey] = Math.max(0, currentCount + 1);
+      if (typeof profile === "object" && profile !== null) {
+        profile.following = Number(profile.following ?? 0) + 1;
+      }
+    } else {
+      state.followingUsers.splice(idx, 1);
+      state.userCounts[userKey] = Math.max(0, currentCount - 1);
+      if (typeof profile === "object" && profile !== null) {
+        profile.following = Math.max(0, Number(profile.following ?? 0) - 1);
+      }
+    }
+
+    saveFollowState(state);
+    persistAppData();
+    if (typeof renderCurrentTab === "function") renderCurrentTab();
+    else if (typeof renderHome === "function") renderHome();
+    if (typeof renderProfile === "function" && typeof currentTab !== "undefined" && currentTab === "profile") {
+      renderProfile();
+    }
+    if (typeof showToast === "function") {
+      showToast(idx === -1 ? `${userName} को फ़ॉलो किया गया` : `${userName} को अनफ़ॉलो किया गया`);
+    }
+  };
+
+  window.togglePostLikeCount = function (postIdOrIndex) {
+    if (typeof posts === "undefined" || !Array.isArray(posts)) return;
+    let targetPost = posts.find((p) => p && String(p.id) === String(postIdOrIndex));
+    if (!targetPost && typeof posts[postIdOrIndex] !== "undefined") {
+      targetPost = posts[postIdOrIndex];
+    }
+    if (!targetPost) return;
+
+    const currentLikes = Number(targetPost.likes ?? targetPost.likeCount ?? 0);
+    const isLiked = Boolean(targetPost.liked || targetPost.isLiked);
+
+    if (isLiked) {
+      targetPost.liked = false;
+      targetPost.isLiked = false;
+      targetPost.likes = Math.max(0, currentLikes - 1);
+      if ("likeCount" in targetPost) targetPost.likeCount = targetPost.likes;
+    } else {
+      targetPost.liked = true;
+      targetPost.isLiked = true;
+      targetPost.likes = currentLikes + 1;
+      if ("likeCount" in targetPost) targetPost.likeCount = targetPost.likes;
+    }
+
+    persistAppData();
+    if (typeof renderCurrentTab === "function") renderCurrentTab();
+    else if (typeof renderHome === "function") renderHome();
+  };
+
+  function getMyStoryMedia() {
+    if (typeof stories !== "undefined" && Array.isArray(stories)) {
+      const ownStory = stories.find(
+        (s) => s && (s.isOwn || s.mine || s.isMe || s.user === "आप" || s.author === "आप" || s.name === "आपकी स्टोरी")
+      );
+      if (ownStory) {
+        return ownStory.image || ownStory.img || ownStory.photo || ownStory.media || ownStory.src || "";
+      }
+    }
+    if (typeof profile === "object" && profile !== null && profile.avatar) {
+      return profile.avatar;
+    }
+    return "";
+  }
+
+  function enhanceStoriesUI() {
+    const myMedia = getMyStoryMedia();
+    const candidates = Array.from(document.querySelectorAll("div, button, a, span"));
+
+    candidates.forEach((el) => {
+      const txt = (el.textContent || "").trim();
+      if (txt === "आपकी स्टोरी" || txt.startsWith("आपकी स्टोरी")) {
+        const parent = el.parentElement;
+        if (!parent || parent.dataset.storyPhotoEnhanced === "1") return;
+        parent.dataset.storyPhotoEnhanced = "1";
+
+        const circle = parent.querySelector("div, button, span");
+        if (circle) {
+          circle.style.position = "relative";
+          circle.style.overflow = "visible";
+
+          if (myMedia) {
+            circle.innerHTML = `
+              <img src="${myMedia}" alt="आपकी स्टोरी"
+                style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />
+              <span title="नई स्टोरी जोड़ें"
+                style="position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;
+                       background:#0095f6;color:#fff;font-size:15px;font-weight:700;line-height:20px;
+                       text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.25);">+</span>
+            `;
+          } else if (!circle.querySelector(".zm-side-plus")) {
+            const plusBadge = document.createElement("span");
+            plusBadge.className = "zm-side-plus";
+            plusBadge.textContent = "+";
+            plusBadge.style.cssText =
+              "position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;" +
+              "background:#0095f6;color:#fff;font-size:15px;font-weight:700;line-height:20px;" +
+              "text-align:center;border:2px solid #fff;";
+            circle.appendChild(plusBadge);
+          }
+        }
+      }
+    });
+  }
+
+  function enhanceFollowAndLikesUI() {
+    if (typeof posts === "undefined" || !Array.isArray(posts)) return;
+    const followState = loadFollowState();
+
+    if (typeof profile === "object" && profile !== null) {
+      if (typeof profile.followers === "undefined") profile.followers = 0;
+      profile.following = followState.followingUsers.length;
+    }
+
+    const postCards = document.querySelectorAll(".post-card, .feed-card, article, .card");
+    postCards.forEach((card, index) => {
+      if (card.dataset.zmEnhanced === "1") return;
+      const post = posts[index];
+      if (!post) return;
+      card.dataset.zmEnhanced = "1";
+
+      const userKey = getUserKey(post);
+      const userName = getDisplayUserName(post);
+      const isFollowing = followState.followingUsers.includes(userKey);
+      const followersCount = Number(followState.userCounts[userKey] ?? post.followers ?? 0);
+
+      const headerRow =
+        card.querySelector(".post-header, .card-header, .author-row") || card.firstElementChild;
+      if (headerRow && !headerRow.querySelector(".zm-follow-wrap")) {
+        const followWrap = document.createElement("span");
+        followWrap.className = "zm-follow-wrap";
+        followWrap.style.cssText =
+          "display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle;";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = isFollowing ? "फ़ॉलोइंग" : "फ़ॉलो करें";
+        btn.style.cssText =
+          "padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;" +
+          (isFollowing
+            ? "background:#efefef;color:#111;border:1px solid #ccc;"
+            : "background:#0095f6;color:#fff;border:none;");
+        btn.onclick = function (ev) {
+          ev.stopPropagation();
+          window.toggleFollowUser(encodeURIComponent(userKey), encodeURIComponent(userName));
+        };
+
+        const countSpan = document.createElement("span");
+        countSpan.className = "zm-followers-count";
+        countSpan.textContent = `फ़ॉलोअर्स: ${followersCount}`;
+        countSpan.style.cssText = "font-size:12px;color:#666;";
+
+        followWrap.appendChild(btn);
+        followWrap.appendChild(countSpan);
+
+        const deleteBtn = Array.from(headerRow.querySelectorAll("button")).find((b) =>
+          (b.textContent || "").includes("हटाएं")
+        );
+        if (deleteBtn) {
+          headerRow.insertBefore(followWrap, deleteBtn);
+        } else {
+          headerRow.appendChild(followWrap);
+        }
+      }
+
+      const likesCount = Number(post.likes ?? post.likeCount ?? 0);
+      const likeButtons = Array.from(card.querySelectorAll("button")).filter((b) => {
+        const t = (b.textContent || "").trim();
+        return t.includes("❤") || t.includes("♥") || t.includes("लाइक") || /^\d+$/.test(t);
+      });
+      if (likeButtons.length > 0) {
+        const primaryLikeBtn = likeButtons[0];
+        const postRef = typeof post.id !== "undefined" ? post.id : index;
+        primaryLikeBtn.onclick = function (ev) {
+          ev.preventDefault();
+          window.togglePostLikeCount(postRef);
+        };
+        const hasNumber = /\d+/.test(primaryLikeBtn.textContent || "");
+        if (!hasNumber) {
+          const countBadge = document.createElement("span");
+          countBadge.textContent = ` ${likesCount}`;
+          primaryLikeBtn.appendChild(countBadge);
+        }
+      }
+    });
+  }
+
+  function runEnhancements() {
+    enhanceStoriesUI();
+    enhanceFollowAndLikesUI();
+  }
+
+  if (typeof renderStories === "function") {
+    const origRenderStories = renderStories;
+    window.renderStories = function (...args) {
+      const res = origRenderStories.apply(this, args);
+      setTimeout(enhanceStoriesUI, 0);
+      return res;
+    };
+    renderStories = window.renderStories;
+  }
+
+  if (typeof renderHome === "function") {
+    const origRenderHome = renderHome;
+    window.renderHome = function (...args) {
+      const res = origRenderHome.apply(this, args);
+      setTimeout(runEnhancements, 0);
+      return res;
+    };
+    renderHome = window.renderHome;
+  }
+
+  if (typeof renderProfile === "function") {
+    const origRenderProfile = renderProfile;
+    window.renderProfile = function (...args) {
+      const followState = loadFollowState();
+      if (typeof profile === "object" && profile !== null) {
+        profile.following = followState.followingUsers.length;
+        if (typeof profile.followers === "undefined") profile.followers = 0;
+      }
+      const res = origRenderProfile.apply(this, args);
+      setTimeout(runEnhancements, 0);
+      return res;
+    };
+    renderProfile = window.renderProfile;
+  }
+
+  setTimeout(runEnhancements, 120);
+})();
+
 
 function switchTab(tab) {
   currentTab = tab || "home";
