@@ -3048,16 +3048,124 @@ setTimeout(renderZmCameraFeature, 340);
       const cameraPanel = document.getElementById("cameraPanel");
       const videoEl = document.getElementById("cameraVideo");
 
-      document.getElementById("openCameraBtn").onclick = async () => {
-        cameraPanel.style.display = "block";
-        try {
-          streamRef = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-          videoEl.srcObject = streamRef;
-          window.logZmActivity("ज़ियाग्राम कैमरा खोला गया");
-        } catch (_) {
-          window.logZmActivity("कैमरा अनुमति नहीं मिली या उपलब्ध नहीं है");
-        }
-      };
+      <style>
+  .zm-search-box {
+    flex: 1;
+    min-width: 170px;
+    padding: 7px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .zm-btn-primary {
+    padding: 7px 11px;
+    border: none;
+    border-radius: 8px;
+    background: #0b57d0;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .zm-btn-secondary {
+    padding: 7px 11px;
+    border: none;
+    border-radius: 8px;
+    background: #e5e7eb;
+    color: #111;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .zm-container {
+    max-width: 680px;
+    margin: 14px auto;
+    padding: 0 12px 60px;
+  }
+  .zm-card,
+  .zm-panel {
+    background: var(--surface, #fff);
+    color: var(--text, #111);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  .zm-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 11px;
+    background: #eef4ff;
+    color: #0b57d0;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .zm-video-ai-panel {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+  }
+  .zm-ai-result {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .comment-item {
+    font-size: 13px;
+    background: #f9fafb;
+    padding: 6px 9px;
+    border-radius: 7px;
+    margin-top: 6px;
+    border: 1px solid #f1f5f9;
+  }
+  .profile-box input {
+    padding: 6px 9px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 13px;
+  }
+  .zm-container video,
+  .zm-container img.captured-img {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-top: 8px;
+    background: #000;
+  }
+</style>
+
+<div id="zmExtraContainer" class="zm-container">
+  <div id="cameraPanel" class="zm-panel panel" style="display:none;">
+    <div class="zm-row row" style="justify-content:space-between;">
+      <strong>ज़ियाग्राम कैमरा</strong>
+      <button id="closeCameraBtn" class="zm-btn-secondary secondary" type="button">बंद करें</button>
+    </div>
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <div class="zm-row row" style="margin-top:8px;">
+      <button id="snapPhotoBtn" class="zm-btn-primary" type="button">फ़ोटो खींचें और पोस्ट जोड़ें</button>
+    </div>
+    <canvas id="cameraCanvas" style="display:none;"></canvas>
+  </div>
+
+  <div id="profilePanel" class="zm-panel panel profile-box" style="display:none;">
+    <strong>आपकी प्रोफ़ाइल</strong>
+    <div class="zm-row row" style="margin-top:8px;">
+      <input id="profileNameInput" type="text" placeholder="आपका नाम" />
+      <button id="saveProfileBtn" class="zm-btn-primary" type="button">सेव करें</button>
+    </div>
+    <div id="activityLog" style="margin-top:10px;font-size:12px;color:#4b5563;"></div>
+  </div>
+
+  <div id="feedContainer"></div>
+</div>
+
 
       document.getElementById("closeCameraBtn").onclick = () => {
         if (streamRef) {
