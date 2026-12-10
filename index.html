@@ -3084,29 +3084,3 @@ setTimeout(renderZmCameraFeature, 340);
   </script>
 </body>
 </html>
-
-
-})();
-
-
-function switchTab(tab) {
-  currentTab = tab || "home";
-
-  document.querySelectorAll(".bottom-nav .nav-item").forEach((btn) => {
-    btn.classList.remove("active");
-  });
-
-  const activeNav = document.getElementById("nav-" + currentTab);
-  if (activeNav) {
-    activeNav.classList.add("active");
-  }
-
-  renderCurrentTab();
-}
-
-if (typeof renderStories === "function") renderStories();
-if (typeof updateBadge === "function") updateBadge();
-switchTab(currentTab || "home");
-</script>
-</body>
-</html>
