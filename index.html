@@ -1982,7 +1982,283 @@ if (typeof renderProfile === "function") {
   renderProfile = window.renderProfile;
 }
 
-setTimeout(runExtendedEnhancements, 150);
+setTimeout(runExtendedEnhancements,
+const ZM_STORY_MUSIC_KEY = "ziya_mangeram_story_music_v1";
+
+const ZM_STORY_SONGS = [
+  { title: "सुकून भरी शाम", artist: "Ziya Mix", url: "" },
+  { title: "सफ़र के पल", artist: "Acoustic Vibe", url: "" },
+  { title: "रात की धुन", artist: "Lo-Fi Beats", url: "" }
+];
+
+let zmStoryAudio = null;
+
+function loadZmStoryMusic() {
+  try {
+    const raw = localStorage.getItem(ZM_STORY_MUSIC_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveZmStoryMusic(data) {
+  try {
+    localStorage.setItem(ZM_STORY_MUSIC_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+
+window.setZmStorySong = function (storyId, songObj) {
+  const id = String(storyId || "story_0");
+  const data = loadZmStoryMusic();
+  if (!songObj || !songObj.title) {
+    delete data[id];
+  } else {
+    data[id] = {
+      title: String(songObj.title).trim(),
+      artist: String(songObj.artist || "").trim(),
+      url: String(songObj.url || "").trim()
+    };
+  }
+  saveZmStoryMusic(data);
+  renderZmStoryMusicUI();
+};
+
+window.playZmStorySong = function (songObj) {
+  if (!songObj || !songObj.title) return;
+  if (!songObj.url) {
+    if (typeof showToast === "function") {
+      showToast(`🎵 ${songObj.title}${songObj.artist ? " - " + songObj.artist : ""}`);
+    }
+    return;
+  }
+
+  if (!zmStoryAudio) {
+    zmStoryAudio = new Audio();
+  }
+
+  if (zmStoryAudio.src === songObj.url && !zmStoryAudio.paused) {
+    zmStoryAudio.pause();
+    return;
+  }
+
+  zmStoryAudio.src = songObj.url;
+  zmStoryAudio.play().catch(function () {});
+};
+
+function promptZmStorySong(storyId) {
+  const optionsText = ZM_STORY_SONGS.map(
+    (s, idx) => `${idx + 1}. ${s.title} (${s.artist})`
+  ).join("\n");
+
+  const input = prompt(
+    `स्टोरी के लिए गाना चुनें (1-${ZM_STORY_SONGS.length}) या खुद के गाने का नाम लिखें (हटाने के लिए खाली छोड़ें):\n\n${optionsText}`
+  );
+  if (input === null) return;
+
+  const trimmed = input.trim();
+  if (!trimmed) {
+    window.setZmStorySong(storyId, null);
+    return;
+  }
+
+  const num = parseInt(trimmed, 10);
+  if (!isNaN(num) && num >= 1 && num <= ZM_STORY_SONGS.length) {
+    window.setZmStorySong(storyId, ZM_STORY_SONGS[num - 1]);
+    return;
+  }
+
+  const audioUrl = prompt("ऑडियो (.mp3) लिंक है तो यहाँ डालें (नहीं है तो खाली छोड़ दें):", "");
+  window.setZmStorySong(storyId, {
+    title: trimmed,
+    artist: "कस्टम गाना",
+    url: audioUrl ? audioUrl.trim() : ""
+  });
+}
+
+function renderZmStoryMusicUI() {
+  const data = loadZmStoryMusic();
+  const storyEls = document.querySelectorAll(
+    ".story-item, .story-card, .stories-item, [data-story-id]"
+  );
+
+  storyEls.forEach((el, idx) => {
+    const storyId = el.getAttribute("data-story-id") || `story_${idx}`;
+    const song = data[storyId];
+
+    let badge = el.querySelector(".zm-story-song-btn");
+    if (!badge) {
+      badge = document.createElement("button");
+      badge.type = "button";
+      badge.className = "zm-story-song-btn";
+      badge.style.cssText =
+        "margin-top:4px;padding:2px 8px;border-radius:999px;border:1px solid #ddd;background:#fff;font-size:11px;cursor:pointer;";
+      el.appendChild(badge);
+    }
+
+    badge.textContent = song && song.title ? `🎵 ${song.title}` : "🎵 गाना लगाएं";
+    badge.onclick = function (ev) {
+      ev.stopPropagation();
+      if (song && song.url) {
+        window.playZmStorySong(song);
+      } else {
+        promptZmStorySong(storyId);
+      }
+    };
+
+    let editBtn = el.querySelector(".zm-story-song-edit");
+    if (!editBtn) {
+      editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "zm-story-song-edit";
+      editBtn.textContent = "बदलें";
+      editBtn.style.cssText =
+        "margin-left:4px;margin-top:4px;padding:2px 6px;border-radius:999px;border:1px solid #ccc;background:#f5f5f5;font-size:10px;cursor:pointer;";
+      editBtn.onclick = function (ev) {
+        ev.stopPropagation();
+        promptZmStorySong(storyId);
+      };
+      el.appendChild(editBtn);
+    }
+  });
+}
+
+setTimeout(renderZmStoryMusicUI, 200);
+ const ZM_MEDIA_AUDIO_KEY = "ziya_mangeram_media_audio_v1";
+let zmMediaAudioPlayer = null;
+
+function loadZmMediaAudio() {
+  try {
+    const raw = localStorage.getItem(ZM_MEDIA_AUDIO_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveZmMediaAudio(map) {
+  try {
+    localStorage.setItem(ZM_MEDIA_AUDIO_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+
+window.setZmMediaTrack = function (mediaId, trackObj) {
+  const id = String(mediaId || "");
+  if (!id) return;
+  const map = loadZmMediaAudio();
+
+  if (!trackObj || !trackObj.title) {
+    delete map[id];
+  } else {
+    map[id] = {
+      title: String(trackObj.title).trim(),
+      url: String(trackObj.url || "").trim()
+    };
+  }
+
+  saveZmMediaAudio(map);
+  renderZmMediaAudioUI();
+};
+
+window.toggleZmMediaAudio = function (trackObj) {
+  if (!trackObj || !trackObj.title) return;
+  if (!trackObj.url) {
+    if (typeof showToast === "function") {
+      showToast(`🎧 ${trackObj.title}`);
+    }
+    return;
+  }
+
+  if (!zmMediaAudioPlayer) {
+    zmMediaAudioPlayer = new Audio();
+  }
+
+  if (zmMediaAudioPlayer.src === trackObj.url && !zmMediaAudioPlayer.paused) {
+    zmMediaAudioPlayer.pause();
+    if (typeof showToast === "function") showToast("ऑडियो रोका गया");
+    return;
+  }
+
+  zmMediaAudioPlayer.src = trackObj.url;
+  zmMediaAudioPlayer.play().catch(function () {});
+  if (typeof showToast === "function") showToast(`🎧 चल रहा है: ${trackObj.title}`);
+};
+
+function promptZmMediaTrack(mediaId) {
+  const title = prompt("पोस्ट या रील के लिए गाने/ऑडियो का नाम लिखें (हटाने के लिए खाली छोड़ें):", "");
+  if (title === null) return;
+
+  const trimmedTitle = title.trim();
+  if (!trimmedTitle) {
+    window.setZmMediaTrack(mediaId, null);
+    return;
+  }
+
+  const url = prompt("ऑडियो या गाने का लिंक (.mp3 / URL) है तो डालें (नहीं है तो खाली छोड़ दें):", "");
+  window.setZmMediaTrack(mediaId, {
+    title: trimmedTitle,
+    url: url ? url.trim() : ""
+  });
+}
+
+function renderZmMediaAudioUI() {
+  const map = loadZmMediaAudio();
+  const cards = document.querySelectorAll(
+    ".post-card, .feed-card, .reel-card, .reels-card, .video-card, [data-post-id], [data-reel-id], article"
+  );
+
+  cards.forEach((card, index) => {
+    const mediaId =
+      card.getAttribute("data-reel-id") ||
+      card.getAttribute("data-post-id") ||
+      `media_${index}`;
+    const track = map[mediaId];
+
+    let playBtn = card.querySelector(".zm-media-audio-btn");
+    if (!playBtn) {
+      playBtn = document.createElement("button");
+      playBtn.type = "button";
+      playBtn.className = "zm-media-audio-btn";
+      playBtn.style.cssText =
+        "margin-left:6px;padding:4px 9px;border-radius:999px;border:1px solid #ddd;background:#f7f7f7;font-size:11px;cursor:pointer;";
+      const actionBar = card.querySelector(".reel-actions, .post-actions, .card-actions") || card;
+      actionBar.appendChild(playBtn);
+    }
+
+    playBtn.textContent = track && track.title ? `🎧 ${track.title}` : "🎧 गाना जोड़ें";
+    playBtn.onclick = function (ev) {
+      ev.stopPropagation();
+      if (track) {
+        window.toggleZmMediaAudio(track);
+      } else {
+        promptZmMediaTrack(mediaId);
+      }
+    };
+
+    let setBtn = card.querySelector(".zm-media-audio-set");
+    if (!setBtn) {
+      setBtn = document.createElement("button");
+      setBtn.type = "button";
+      setBtn.className = "zm-media-audio-set";
+      setBtn.textContent = "♪";
+      setBtn.title = "गाना बदलें";
+      setBtn.style.cssText =
+        "margin-left:4px;padding:4px 7px;border-radius:999px;border:1px solid #ccc;background:#fff;font-size:11px;cursor:pointer;";
+      const actionBar = card.querySelector(".reel-actions, .post-actions, .card-actions") || card;
+      actionBar.appendChild(setBtn);
+    }
+
+    setBtn.onclick = function (ev) {
+      ev.stopPropagation();
+      promptZmMediaTrack(mediaId);
+    };
+  });
+}
+
+setTimeout(renderZmMediaAudioUI, 220);
+
 
 })();
 
