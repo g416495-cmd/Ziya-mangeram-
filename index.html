@@ -897,7 +897,15 @@
             renderFeed();
           });
         }
-        renderCurrentTab();
+        renderCurrentTab();if (!document.getElementById("zmStoryFileInput")) {
+  const storyFileInput = document.createElement("input");
+  storyFileInput.id = "zmStoryFileInput";
+  storyFileInput.type = "file";
+  storyFileInput.accept = "image/*";
+  storyFileInput.style.display = "none";
+  document.body.appendChild(storyFileInput);
+}
+
       });
     })();
   </script>
