@@ -939,18 +939,31 @@ document.addEventListener("change", function (e) {
 
 const prevStoryHandler = window.zmPromptStoryMusic;
 window.zmPromptStoryMusic = function (storyId) {
-  if (storyId === "s1") {
-    const inp = document.getElementById("zmStoryFileInput");
-    if (inp) {
-      inp.value = "";
-      inp.click();
-      return;
-    }
+  const inp = document.getElementById("zmStoryFileInput");
+  if (inp) {
+    inp.value = "";
+    inp.click();
+    return;
   }
   if (typeof prevStoryHandler === "function") {
     prevStoryHandler(storyId);
   }
 };
+document.addEventListener("click", function (e) {
+  const storyEl = e.target && e.target.closest && e.target.closest('[onclick*="zmPromptStoryMusic"], .story-item, .zm-story, [data-story-id]');
+  if (!storyEl) return;
+  const text = (storyEl.innerText || "").trim();
+  if (text.includes("आपकी स्टोरी") || storyEl.id === "s1" || storyEl.dataset.storyId === "s1") {
+    const inp = document.getElementById("zmStoryFileInput");
+    if (inp) {
+      e.preventDefault();
+      e.stopPropagation();
+      inp.value = "";
+      inp.click();
+    }
+  }
+}, true);
+
 window.zmOpenGalleryVideo = function () {
   const inp = document.getElementById("zmGalleryVideoInput");
   if (inp) {
