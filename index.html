@@ -1129,6 +1129,29 @@ async function hydrateStoredMedia() {
 window.addEventListener("DOMContentLoaded", () => {
   hydrateStoredMedia();
 });
+(() => {
+  const hookGalleryInputs = () => {
+    const inputs = document.querySelectorAll('input[type="file"]');
+    inputs.forEach((inp) => {
+      if (inp.dataset.ziyaGalleryHooked) return;
+      inp.dataset.ziyaGalleryHooked = "1";
+      inp.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (typeof addGalleryMediaToFeed === "function") {
+          await addGalleryMediaToFeed(file);
+        }
+        e.target.value = "";
+      });
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", hookGalleryInputs);
+  } else {
+    hookGalleryInputs();
+  }
+})();
 
   </script>
 </body>
