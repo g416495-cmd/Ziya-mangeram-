@@ -1880,6 +1880,550 @@
             if (bioInp) {
               state.profile.bio = bioInp.value.trim();
             
+        function renderReels() {
+        const container = document.getElementById("reelsContainer");
+        if (!container) return;
+        const q = getSearchQuery();
+        const reels = state.posts.filter(function (p) {
+          return (p.kind === "reel" || p.mediaType === "video") && matchesQuery(p, q);
+        });
+
+        if (!reels.length) {
+          container.innerHTML = `<div class="card" style="text-align:center;"><div class="muted">अभी कोई रील उपलब्ध नहीं है। "+ नई रील" पर क्लिक करके वीडियो जोड़ें!</div></div>`;
+          return;
+        }
+
+        container.innerHTML = reels.map(function (reel) {
+          let mediaHtml = "";
+          if (reel.mediaUrl && reel.mediaType === "video") {
+            mediaHtml = `<video src="${reel.mediaUrl}" controls playsinline loop></video>`;
+          } else if (reel.mediaUrl && reel.mediaType === "image") {
+            mediaHtml = `<img src="${reel.mediaUrl}" alt="रील" />`;
+          } else {
+            mediaHtml = `<div style="padding:70px 16px; text-align:center; background:linear-gradient(135deg,#1e293b,#0f172a); font-size:16px; font-weight:700;">🎬 ${escapeHtml(reel.caption || "ज़ियाग्राम रील")}</div>`;
+          }
+
+          return `
+            <div class="reel-card">
+              ${mediaHtml}
+              <div class="reel-overlay">
+                <div style="font-weight:700; font-size:14px;">@${escapeHtml(reel.author || "क्रिएटर")}</div>
+                <div style="font-size:13px; margin-top:4px; color:#e2e8f0;">${escapeHtml(reel.caption || "")}</div>
+                ${reel.audioName ? `<div style="font-size:12px; color:#f9a8d4; margin-top:4px;">♪ ${escapeHtml(reel.audioName)}</div>` : ""}
+                <div style="display:flex; gap:12px; margin-top:10px;">
+                  <button type="button" class="btn btn-sm" data-action="like" data-id="${escapeHtml(reel.id)}" style="background:rgba(255,255,255,0.15); color:#fff; border:none;">
+                    ${reel.liked ? "❤️" : "🤍"} ${Number(reel.likes) || 0}
+                  </button>
+                  <button type="button" class="btn btn-sm" data-action="save" data-id="${escapeHtml(reel.id)}" style="background:rgba(255,255,255,0.15); color:#fff; border:none;">
+                    ${reel.saved ? "🔖 सेव है" : "📑 सेव"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderExplore() {
+        const grid = document.getElementById("exploreGrid");
+        if (!grid) return;
+        const q = getSearchQuery();
+        const items = state.posts.filter(function (p) { return matchesQuery(p, q); });
+
+        if (!items.length) {
+          grid.innerHTML = `<div class="muted" style="grid-column:1/-1; text-align:center; padding:18px;">कुछ नहीं मिला।</div>`;
+          return;
+        }
+
+        grid.innerHTML = items.map(function (item) {
+          if (item.mediaUrl && item.mediaType === "video") {
+            return `<div class="explore-tile" data-jump-post="${escapeHtml(item.id)}"><video src="${item.mediaUrl}" muted playsinline></video></div>`;
+          }
+          if (item.mediaUrl && item.mediaType === "image") {
+            return `<div class="explore-tile" data-jump-post="${escapeHtml(item.id)}"><img src="${item.mediaUrl}" alt="एक्सप्लोर" /></div>`;
+          }
+          return `
+            <div class="explore-tile" data-jump-post="${escapeHtml(item.id)}" style="padding:10px; display:flex; align-items:center; justify-content:center; text-align:center; background:linear-gradient(135deg,#eff6ff,#dbeafe); color:#1e3a8a; font-size:12px; font-weight:700;">
+              ${escapeHtml((item.caption || "पोस्ट").slice(0, 42))}
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderProfile() {
+        const p = state.profile;
+        const avatarEl = document.getElementById("profileAvatarChar");
+        const nameEl = document.getElementById("profileDisplayName");
+        const handleEl = document.getElementById("profileHandle");
+        const bioEl = document.getElementById("profileBioText");
+        const postsCountEl = document.getElementById("statPostsCount");
+        const savedCountEl = document.getElementById("statSavedCount");
+        const storiesCountEl = document.getElementById("statStoriesCount");
+        const titleEl = document.getElementById("profileGalleryTitle");
+        const countEl = document.getElementById("profileGalleryCount");
+        const gridEl = document.getElementById("profilePostsGrid");
+
+        const firstChar = (p.name || "ज़").trim().charAt(0) || "ज़";
+        if (avatarEl) avatarEl.textContent = firstChar;
+        if (nameEl) nameEl.textContent = p.name || "ज़ियाग्राम क्रिएटर";
+        if (handleEl) handleEl.textContent = p.handle || "@ziyagram.creator";
+        if (bioEl) bioEl.textContent = p.bio || "";
+
+        const savedPosts = state.posts.filter(function (item) { return item.saved; });
+        if (postsCountEl) postsCountEl.textContent = String(state.posts.length);
+        if (savedCountEl) savedCountEl.textContent = String(savedPosts.length);
+        if (storiesCountEl) storiesCountEl.textContent = String(state.stories.length);
+
+        const displayList = showOnlySavedInProfile ? savedPosts : state.posts;
+        if (titleEl) titleEl.textContent = showOnlySavedInProfile ? "सेव की गई पोस्ट्स" : "मेरी पोस्ट्स";
+        if (countEl) countEl.textContent = String(displayList.length);
+
+        if (gridEl) {
+          if (!displayList.length) {
+            gridEl.innerHTML = `<div class="muted" style="grid-column:1/-1; text-align:center; padding:16px;">यहाँ दिखाने के लिए कोई पोस्ट नहीं है।</div>`;
+          } else {
+            gridEl.innerHTML = displayList.map(function (item) {
+              if (item.mediaUrl && item.mediaType === "video") {
+                return `<div class="explore-tile" data-jump-post="${escapeHtml(item.id)}"><video src="${item.mediaUrl}" muted playsinline></video></div>`;
+              }
+              if (item.mediaUrl && item.mediaType === "image") {
+                return `<div class="explore-tile" data-jump-post="${escapeHtml(item.id)}"><img src="${item.mediaUrl}" alt="पोस्ट" /></div>`;
+              }
+              return `
+                <div class="explore-tile" data-jump-post="${escapeHtml(item.id)}" style="padding:8px; display:flex; align-items:center; justify-content:center; text-align:center; background:#f1f5f9; color:#334155; font-size:11.5px; font-weight:600;">
+                  ${escapeHtml((item.caption || "पोस्ट").slice(0, 36))}
+                </div>
+              `;
+            }).join("");
+          }
+        }
+      }
+
+      function renderAll() {
+        renderStories();
+        renderFeed();
+        renderReels();
+        renderExplore();
+        renderProfile();
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll(".tab-panel").forEach(function (panel) {
+          panel.classList.toggle("active", panel.id === tabId);
+        });
+        document.querySelectorAll(".nav-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updateDraftPreview() {
+        const previewBox = document.getElementById("mediaPreviewBox");
+        const statusText = document.getElementById("mediaStatusText");
+        const clearBtn = document.getElementById("clearDraftBtn");
+        const audioBadge = document.getElementById("selectedAudioBadge");
+
+        if (audioBadge) {
+          if (draftAudioName) {
+            audioBadge.style.display = "inline-flex";
+            audioBadge.className = "audio-pill";
+            audioBadge.textContent = "♪ " + draftAudioName;
+          } else {
+            audioBadge.style.display = "none";
+          }
+        }
+
+        if (!previewBox || !statusText || !clearBtn) return;
+
+        if (draftMedia.dataUrl && draftMedia.mediaType !== "none") {
+          previewBox.style.display = "block";
+          clearBtn.style.display = "inline-flex";
+          statusText.textContent = draftMedia.kind === "reel" ? "रील तैयार है" : "मीडिया तैयार है";
+          if (draftMedia.mediaType === "video") {
+            previewBox.innerHTML = `<video src="${draftMedia.dataUrl}" controls playsinline></video>`;
+          } else {
+            previewBox.innerHTML = `<img src="${draftMedia.dataUrl}" alt="प्रीव्यू" />`;
+          }
+        } else {
+          previewBox.style.display = "none";
+          previewBox.innerHTML = "";
+          clearBtn.style.display = "none";
+          statusText.textContent = "कोई मीडिया नहीं";
+        }
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(new Error("फाइल पढ़ने में त्रुटि")); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleGalleryFileSelected(file, forcedKind) {
+        if (!file) return;
+        const isVideo = file.type && file.type.startsWith("video/");
+        const isImage = file.type && file.type.startsWith("image/");
+        if (!isVideo && !isImage) {
+          showToast("कृपया फ़ोटो या वीडियो चुनें");
+          return;
+        }
+        try {
+          const dataUrl = await readFileAsDataUrl(file);
+          draftMedia = {
+            file: file,
+            dataUrl: dataUrl,
+            mediaType: isVideo ? "video" : "image",
+            kind: forcedKind || (isVideo ? "reel" : "post")
+          };
+          updateDraftPreview();
+          showToast(isVideo ? "वीडियो जोड़ा गया" : "फ़ोटो जोड़ी गई");
+        } catch (err) {
+          showToast("फ़ाइल लोड नहीं हो सकी");
+        }
+      }
+
+      async function publishNewPost() {
+        const captionInput = document.getElementById("captionInput");
+        const caption = captionInput ? captionInput.value.trim() : "";
+
+        if (!caption && draftMedia.mediaType === "none") {
+          showToast("पहले फ़ोटो/वीडियो चुनें या कैप्शन लिखें");
+          return;
+        }
+
+        const id = "post-" + Date.now();
+        const mediaKey = draftMedia.dataUrl ? ("media-" + id) : "";
+        if (mediaKey && draftMedia.dataUrl) {
+          await saveMediaToDb(mediaKey, draftMedia.dataUrl);
+        }
+
+        const authorName = state.profile.name || "ज़ियाग्राम क्रिएटर";
+        const newPost = {
+          id: id,
+          author: authorName,
+          avatarChar: authorName.charAt(0) || "ज़",
+          kind: draftMedia.kind || "post",
+          mediaType: draftMedia.mediaType,
+          mediaUrl: draftMedia.dataUrl || "",
+          mediaKey: mediaKey,
+          audioName: draftAudioName || "",
+          caption: caption,
+          likes: 0,
+          liked: false,
+          saved: false,
+          time: "अभी",
+          comments: []
+        };
+
+        state.posts.unshift(newPost);
+        persistState();
+
+        draftMedia = { file: null, dataUrl: "", mediaType: "none", kind: "post" };
+        draftAudioName = "";
+        if (captionInput) captionInput.value = "";
+        const gInp = document.getElementById("galleryFileInput");
+        const rInp = document.getElementById("reelFileInput");
+        if (gInp) gInp.value = "";
+        if (rInp) rInp.value = "";
+
+        updateDraftPreview();
+        renderAll();
+        showToast("आपकी पोस्ट शेयर हो गई! 🎉");
+      }
+
+      async function handleStoryPhotoSelected(file) {
+        if (!file) return;
+        try {
+          const dataUrl = await readFileAsDataUrl(file);
+          const id = "story-" + Date.now();
+          const mediaKey = "media-" + id;
+          await saveMediaToDb(mediaKey, dataUrl);
+
+          const userName = state.profile.name || "आप";
+          state.stories.unshift({
+            id: id,
+            user: userName,
+            avatarChar: userName.charAt(0) || "ज़",
+            mediaType: "image",
+            mediaUrl: dataUrl,
+            mediaKey: mediaKey,
+            caption: "नई स्टोरी ✨",
+            audioName: activeStoryAudioName || "",
+            seen: false,
+            time: "अभी"
+          });
+          persistState();
+          renderStories();
+          renderProfile();
+          showToast("स्टोरी जुड़ गई!");
+        } catch (err) {
+          showToast("स्टोरी अपलोड नहीं हो सकी");
+        }
+      }
+
+      function generateAiSuggestions() {
+        const outputBox = document.getElementById("aiOutputBox");
+        const captionInput = document.getElementById("captionInput");
+        if (!outputBox) return;
+
+        const baseTopic = (captionInput && captionInput.value.trim()) || "आज का खास पल";
+        const ideas = [
+          "🔥 हुक: रुकिए! " + baseTopic + " का यह अंदाज़ आपने पहले नहीं देखा होगा ✨ #ज़ियाग्राम #ट्रेंडिंग",
+          "💡 कैप्शन: हर दिन एक नई कहानी लेकर आता है — " + baseTopic + " ❤️ #रील्स #क्रिएटर #वाइब्स",
+          "🚀 वायरल हैशटैग्स: #Ziyagram #HindiReels #ExplorePage #CreativeIndia #DailyVibes"
+        ];
+
+        outputBox.innerHTML = ideas.map(function (text) {
+          return `
+            <div class="ai-suggestion">
+              <span>${escapeHtml(text)}</span>
+              <button type="button" class="btn btn-soft btn-sm" data-use-ai="${escapeHtml(text)}">लगाएं</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function bindEvents() {
+        // Bottom Nav Tabs
+        document.querySelectorAll(".nav-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const tab = btn.getAttribute("data-tab");
+            if (tab) switchTab(tab);
+          });
+        });
+
+        // Search & Clear
+        const searchInput = document.getElementById("searchInput");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        if (searchInput) {
+          searchInput.addEventListener("input", renderAll);
+        }
+        if (clearSearchBtn) {
+          clearSearchBtn.addEventListener("click", function () {
+            if (searchInput) searchInput.value = "";
+            renderAll();
+            showToast("खोज साफ़ की गई");
+          });
+        }
+
+        // Story Photo & Audio
+        const storyPhotoBtn = document.getElementById("storyPhotoBtn");
+        const storyPhotoInput = document.getElementById("storyPhotoInput");
+        const storyAudioBtn = document.getElementById("storyAudioBtn");
+        const storyAudioInput = document.getElementById("storyAudioInput");
+        const storyAudioLabel = document.getElementById("storyAudioLabel");
+
+        if (storyPhotoBtn && storyPhotoInput) {
+          storyPhotoBtn.addEventListener("click", function () {
+            storyPhotoInput.click();
+          });
+          storyPhotoInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            handleStoryPhotoSelected(file);
+            e.target.value = "";
+          });
+        }
+
+        if (storyAudioBtn && storyAudioInput) {
+          storyAudioBtn.addEventListener("click", function () {
+            storyAudioInput.click();
+          });
+          storyAudioInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (file) {
+              activeStoryAudioName = file.name.replace(/\.[^/.]+$/, "");
+              draftAudioName = activeStoryAudioName;
+              if (storyAudioLabel) {
+                storyAudioLabel.textContent = "चुना गया गाना: ♪ " + activeStoryAudioName;
+              }
+              updateDraftPreview();
+              showToast("गाना चुना गया: " + activeStoryAudioName);
+            }
+          });
+        }
+
+        // Gallery & Reel Pickers
+        const galleryPickBtn = document.getElementById("galleryPickBtn");
+        const galleryFileInput = document.getElementById("galleryFileInput");
+        const reelPickBtn = document.getElementById("reelPickBtn");
+        const reelFileInput = document.getElementById("reelFileInput");
+        const clearDraftBtn = document.getElementById("clearDraftBtn");
+        const publishPostBtn = document.getElementById("publishPostBtn");
+
+        if (galleryPickBtn && galleryFileInput) {
+          galleryPickBtn.addEventListener("click", function () {
+            galleryFileInput.click();
+          });
+          galleryFileInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            handleGalleryFileSelected(file, null);
+          });
+        }
+
+        if (reelPickBtn && reelFileInput) {
+          reelPickBtn.addEventListener("click", function () {
+            reelFileInput.click();
+          });
+          reelFileInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            handleGalleryFileSelected(file, "reel");
+          });
+        }
+
+        if (clearDraftBtn) {
+          clearDraftBtn.addEventListener("click", function () {
+            draftMedia = { file: null, dataUrl: "", mediaType: "none", kind: "post" };
+            draftAudioName = "";
+            updateDraftPreview();
+            showToast("मीडिया हटाया गया");
+          });
+        }
+
+        if (publishPostBtn) {
+          publishPostBtn.addEventListener("click", publishNewPost);
+        }
+
+        // Quick Add Reel in Reels Tab
+        const quickAddReelBtn = document.getElementById("quickAddReelBtn");
+        if (quickAddReelBtn && reelFileInput) {
+          quickAddReelBtn.addEventListener("click", function () {
+            switchTab("tab-home");
+            reelFileInput.click();
+          });
+        }
+
+        // AI Assistant
+        const aiIdeaBtn = document.getElementById("aiIdeaBtn");
+        const aiOutputBox = document.getElementById("aiOutputBox");
+        if (aiIdeaBtn) {
+          aiIdeaBtn.addEventListener("click", generateAiSuggestions);
+        }
+        if (aiOutputBox) {
+          aiOutputBox.addEventListener("click", function (e) {
+            const btn = e.target.closest("[data-use-ai]");
+            if (!btn) return;
+            const captionInput = document.getElementById("captionInput");
+            if (captionInput) {
+              captionInput.value = btn.getAttribute("data-use-ai") || "";
+              showToast("AI कैप्शन बॉक्स में जुड़ गया");
+            }
+          });
+        }
+
+        // Post Actions (Delegated)
+        document.body.addEventListener("click", function (e) {
+          const actionBtn = e.target.closest("[data-action]");
+          if (actionBtn) {
+            const action = actionBtn.getAttribute("data-action");
+            const id = actionBtn.getAttribute("data-id");
+            const post = state.posts.find(function (p) { return p.id === id; });
+            if (!post) return;
+
+            if (action === "like") {
+              post.liked = !post.liked;
+              post.likes = Math.max(0, (Number(post.likes) || 0) + (post.liked ? 1 : -1));
+              persistState();
+              renderAll();
+            } else if (action === "save") {
+              post.saved = !post.saved;
+              persistState();
+              renderAll();
+              showToast(post.saved ? "पोस्ट सेव की गई" : "सेव से हटाया गया");
+            } else if (action === "delete") {
+              state.posts = state.posts.filter(function (p) { return p.id !== id; });
+              persistState();
+              renderAll();
+              showToast("पोस्ट हटाई गई");
+            } else if (action === "focus-comment") {
+              const card = document.querySelector(`[data-post-id="${id}"] .comment-input`);
+              if (card) card.focus();
+            } else if (action === "share") {
+              const shareText = (post.author || "ज़ियाग्राम") + ": " + (post.caption || "");
+              if (navigator.share) {
+                navigator.share({ title: "ज़ियाग्राम", text: shareText }).catch(function () {});
+              } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareText).then(function () {
+                  showToast("पोस्ट लिंक/टेक्स्ट कॉपी हो गया");
+                });
+              } else {
+                showToast("शेयर के लिए तैयार");
+              }
+            }
+            return;
+          }
+
+          const jumpTile = e.target.closest("[data-jump-post]");
+          if (jumpTile) {
+            switchTab("tab-home");
+            showToast("होम फीड पर दिखाया जा रहा है");
+          }
+        });
+
+        // Comment Submit
+        document.body.addEventListener("submit", function (e) {
+          const form = e.target.closest("[data-comment-form]");
+          if (!form) return;
+          e.preventDefault();
+          const postId = form.getAttribute("data-comment-form");
+          const input = form.querySelector(".comment-input");
+          const text = input ? input.value.trim() : "";
+          if (!text) return;
+
+          const post = state.posts.find(function (p) { return p.id === postId; });
+          if (post) {
+            post.comments = post.comments || [];
+            post.comments.push({
+              user: state.profile.name || "आप",
+              text: text
+            });
+            persistState();
+            renderAll();
+            showToast("कमेंट जोड़ा गया");
+          }
+        });
+
+        // Story Modal Close
+        const closeStoryModalBtn = document.getElementById("closeStoryModalBtn");
+        const storyModal = document.getElementById("storyModal");
+        if (closeStoryModalBtn) {
+          closeStoryModalBtn.addEventListener("click", closeStoryModal);
+        }
+        if (storyModal) {
+          storyModal.addEventListener("click", function (e) {
+            if (e.target === storyModal) closeStoryModal();
+          });
+        }
+
+        // Profile Actions
+        const toggleEditProfileBtn = document.getElementById("toggleEditProfileBtn");
+        const editProfileForm = document.getElementById("editProfileForm");
+        const saveProfileBtn = document.getElementById("saveProfileBtn");
+        const showSavedBtn = document.getElementById("showSavedBtn");
+        const resetDemoBtn = document.getElementById("resetDemoBtn");
+
+        if (toggleEditProfileBtn && editProfileForm) {
+          toggleEditProfileBtn.addEventListener("click", function () {
+            const isOpen = editProfileForm.style.display === "block";
+            editProfileForm.style.display = isOpen ? "none" : "block";
+            const nameInp = document.getElementById("editNameInput");
+            const bioInp = document.getElementById("editBioInput");
+            if (nameInp) nameInp.value = state.profile.name || "";
+            if (bioInp) bioInp.value = state.profile.bio || "";
+          });
+        }
+
+        if (saveProfileBtn) {
+          saveProfileBtn.addEventListener("click", function () {
+            const nameInp = document.getElementById("editNameInput");
+            const bioInp = document.getElementById("editBioInput");
+            if (nameInp && nameInp.value.trim()) {
+              state.profile.name = nameInp.value.trim();
+            }
+            if (bioInp) {
+              state.profile.bio = bioInp.value.trim();
+            }
             persistState();
             renderAll();
             if (editProfileForm) editProfileForm.style.display = "none";
@@ -1925,3 +2469,4 @@
   </script>
 </body>
 </html>
+          
