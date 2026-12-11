@@ -383,3 +383,653 @@
     <button type="button" class="nav-btn" data-tab="explore">एक्सप्लोर</button>
     <button type="button" class="nav-btn" data-tab="profile">प्रोफ़ाइल</button>
   </nav>
+<script>
+(() => {
+  const STORAGE_KEY = "ziyamangram_unified_state_v1";
+
+  const MUSIC_OPTIONS = [
+    { title: "लो-फ़ाई बीट #1", freq: 261.63 },
+    { title: "क्रिएटर वाइब", freq: 329.63 },
+    { title: "सनराइज पल्स", freq: 392.00 },
+    { title: "नाइट ड्राइव लूप", freq: 440.00 }
+  ];
+
+  const defaultState = () => ({
+    userName: "ज़िया यूज़र",
+    following: [],
+    activeTab: "home",
+    searchQuery: "",
+    stories: [
+      { id: "s-me", author: "आपकी स्टोरी", initials: "✓", mediaUrl: "", mediaType: "", music: "" },
+      { id: "s-riya", author: "रिया", initials: "रि", mediaUrl: "", mediaType: "", music: "लो-फ़ाई बीट #1" },
+      { id: "s-ram", author: "राम", initials: "रा", mediaUrl: "", mediaType: "", music: "क्रिएटर वाइब" }
+    ],
+    posts: [
+      {
+        id: "p-welcome-1",
+        author: "ज़िया यूज़र",
+        badge: "ज़ियाग्राम पोस्ट",
+        title: "ज़ियाग्राम v1 तैयार",
+        caption: "अपना ओरिजिनल सोशल स्पेस—गैलरी मीडिया, स्टोरी और आइडियाज़ के साथ।",
+        mediaKey: "",
+        mediaUrl: "",
+        mediaType: "",
+        music: "सनराइज पल्स",
+        likes: 1,
+        likedByMe: false,
+        comments: ["शानदार शुरुआत!"]
+      }
+    ],
+    activities: ["ज़ियाग्राम v1 शुरू किया गया।"]
+  });
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const base = defaultState();
+      return {
+        ...base,
+        ...parsed,
+        following: Array.isArray(parsed.following) ? parsed.following : base.following,
+        stories: Array.isArray(parsed.stories) && parsed.stories.length ? parsed.stories : base.stories,
+        posts: Array.isArray(parsed.posts) ? parsed.posts : base.posts,
+        activities: Array.isArray(parsed.activities) ? parsed.activities : base.activities
+      };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  let appState = loadState();
+
+  function saveState(nextState = appState) {
+    appState = nextState;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch {}
+  }
+
+  function logActivity(text) {
+    appState.activities = [text, ...(appState.activities || [])].slice(0, 20);
+    saveState();
+  }
+
+  // हल्का वेब-ऑडियो प्रीव्यू ताकि स्टोरी या पोस्ट के गाने पर बिना किसी बाहरी फ़ाइल के आवाज़ चल सके
+  let audioCtx = null;
+  function playTonePreview(musicTitle) {
+    const found = MUSIC_OPTIONS.find((m) => m.title === musicTitle);
+    const freq = found ? found.freq : 349.23;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.55);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.56);
+    } catch {}
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderStories() {
+    const container = document.getElementById("storiesContainer");
+    if (!container) return;
+    container.innerHTML = appState.stories
+      .map((st, idx) => {
+        const musicLabel = st.music ? `♪ ${escapeHtml(st.music)}` : "♪ गाना जोड़ें";
+        const avatarContent = st.mediaUrl
+          ? `<img src="${escapeHtml(st.mediaUrl)}" alt="${escapeHtml(st.author)}" />`
+          : escapeHtml(st.initials || st.author.slice(0, 1));
+        return `
+          <div class="story-item" data-story-idx="${idx}">
+            <div class="story-avatar">${avatarContent}</div>
+            <div class="story-name">${escapeHtml(st.author)}</div>
+            <div class="story-music" title="${escapeHtml(st.music || "गाना जोड़ें")}">${musicLabel}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    container.querySelectorAll(".story-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        const idx = Number(el.dataset.storyIdx);
+        const story = appState.stories[idx];
+        if (!story) return;
+        if (story.music) {
+          playTonePreview(story.music);
+          logActivity(`${story.author} की स्टोरी का गाना "${story.music}" चलाया गया।`);
+        } else if (idx === 0) {
+          cycleMyStoryMusic();
+        }
+        renderApp(appState);
+      });
+    });
+  }
+
+  function cycleMyStoryMusic() {
+    const myStory = appState.stories[0];
+    if (!myStory) return;
+    const currentIdx = MUSIC_OPTIONS.findIndex((m) => m.title === myStory.music);
+    const nextMusic = MUSIC_OPTIONS[(currentIdx + 1) % MUSIC_OPTIONS.length];
+    myStory.music = nextMusic.title;
+    saveState();
+    playTonePreview(nextMusic.title);
+    logActivity(`आपकी स्टोरी में गाना "${nextMusic.title}" सेट किया गया।`);
+    renderApp(appState);
+  }
+
+  function renderPostsInto(targetId, list) {
+    const container = document.getElementById(targetId);
+    if (!container) return;
+
+    if (!list.length) {
+      container.innerHTML = `<div class="card"><div class="muted">दिखाने के लिए कोई पोस्ट नहीं मिली।</div></div>`;
+      return;
+    }
+
+    container.innerHTML = list
+      .map((post) => {
+        const isFollowed = appState.following.includes(post.author);
+        const mediaHtml = post.mediaUrl
+          ? post.mediaType === "video"
+            ? `<video class="post-media" src="${escapeHtml(post.mediaUrl)}" controls playsinline></video>`
+            : `<img class="post-media" src="${escapeHtml(post.mediaUrl)}" alt="${escapeHtml(post.title || "पोस्ट")}" />`
+          : "";
+
+        const commentsHtml = (post.comments || [])
+          .map((c) => `<div>• ${escapeHtml(c)}</div>`)
+          .join("");
+
+        return `
+          <article class="post-card" data-post-id="${escapeHtml(post.id)}">
+            <div class="post-top">
+              <div>
+                <span class="post-author">${escapeHtml(post.author)}</span>
+                <span class="muted"> • ${escapeHtml(post.badge || "पोस्ट")}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn" data-action="follow" data-author="${escapeHtml(post.author)}">
+                  ${isFollowed ? "फ़ॉलोइंग" : "फ़ॉलो करें"}
+                </button>
+                <button type="button" class="btn" data-action="music" data-music="${escapeHtml(post.music || "क्रिएटर वाइब")}">
+                  ♪ ${escapeHtml(post.music || "गाना बदलें")}
+                </button>
+              </div>
+            </div>
+            ${post.title ? `<div style="font-weight:700;margin-bottom:4px;">${escapeHtml(post.title)}</div>` : ""}
+            ${post.caption ? `<div class="muted" style="color:var(--text);">${escapeHtml(post.caption)}</div>` : ""}
+            ${mediaHtml}
+            <div class="action-row">
+              <button type="button" class="btn ${post.likedByMe ? "btn-soft" : ""}" data-action="like">
+                लाइक (${Number(post.likes || 0)})
+              </button>
+            </div>
+            <div class="comment-row">
+              <input type="text" class="text-input comment-input" placeholder="कमेंट लिखें..." />
+              <button type="button" class="btn btn-primary" data-action="comment">भेजें</button>
+            </div>
+            <div class="comment-list">${commentsHtml}</div>
+          </article>
+        `;
+      })
+      .join("");
+
+    container.querySelectorAll("[data-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.action;
+        const card = btn.closest("[data-post-id]");
+        const postId = card ? card.dataset.postId : "";
+        const post = appState.posts.find((p) => p.id === postId);
+
+        if (action === "follow") {
+          const author = btn.dataset.author;
+          if (!author) return;
+          if (appState.following.includes(author)) {
+            appState.following = appState.following.filter((x) => x !== author);
+            logActivity(`${author} को अनफ़ॉलो किया गया।`);
+          } else {
+            appState.following.push(author);
+            logActivity(`${author} को फ़ॉलो किया गया।`);
+          }
+          saveState();
+          renderApp(appState);
+          return;
+        }
+
+        if (action === "music") {
+          const currentIdx = post ? MUSIC_OPTIONS.findIndex((m) => m.title === post.music) : -1;
+          const nextMusic = MUSIC_OPTIONS[(currentIdx + 1) % MUSIC_OPTIONS.length];
+          if (post) {
+            post.music = nextMusic.title;
+            saveState();
+          }
+          playTonePreview(nextMusic.title);
+          logActivity(`गाना "${nextMusic.title}" चुना गया।`);
+          renderApp(appState);
+          return;
+        }
+
+        if (!post) return;
+
+        if (action === "like") {
+          post.likedByMe = !post.likedByMe;
+          post.likes = Math.max(0, Number(post.likes || 0) + (post.likedByMe ? 1 : -1));
+          logActivity(`${post.author} की पोस्ट को ${post.likedByMe ? "लाइक" : "अनलाइक"} किया गया।`);
+          saveState();
+          renderApp(appState);
+        } else if (action === "comment") {
+          const input = card.querySelector(".comment-input");
+          const text = input ? input.value.trim() : "";
+          if (!text) return;
+          post.comments = [...(post.comments || []), text];
+          logActivity(`कमेंट जोड़ा गया: "${text}"`);
+          saveState();
+          renderApp(appState);
+        }
+      });
+    });
+  }
+
+  function renderReelsAndExplore(filteredPosts) {
+    const videoPosts = filteredPosts.filter((p) => p.mediaType === "video");
+    const reelsInfo = document.getElementById("reelsInfo");
+    if (reelsInfo) {
+      reelsInfo.textContent = videoPosts.length
+        ? `${videoPosts.length} वीडियो रील उपलब्ध`
+        : "अभी कोई वीडियो रील नहीं है—गैलरी से वीडियो जोड़ें।";
+    }
+    renderPostsInto("reelsContainer", videoPosts);
+    renderPostsInto("exploreContainer", [...filteredPosts].reverse());
+  }
+
+  function renderProfile() {
+    const nameEl = document.getElementById("profileName");
+    const statsEl = document.getElementById("profileStats");
+    const actEl = document.getElementById("activityContainer");
+    if (nameEl) nameEl.textContent = appState.userName || "ज़िया यूज़र";
+    if (statsEl) {
+      statsEl.textContent = `${appState.posts.length} पोस्ट • ${appState.following.length} फ़ॉलोइंग`;
+    }
+    if (actEl) {
+      actEl.innerHTML = (appState.activities || [])
+        .map((a) => `<div style="margin-bottom:4px;">• ${escapeHtml(a)}</div>`)
+        .join("");
+    }
+  }
+
+  function renderTabs() {
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === appState.activeTab);
+    });
+    document.querySelectorAll(".tab-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === `tab-${appState.activeTab}`);
+    });
+  }
+
+  function renderApp(nextState) {
+    if (nextState && typeof nextState === "object") {
+      appState = { ...appState, ...nextState };
+    }
+    const q = (appState.searchQuery || "").trim().toLowerCase();
+    const filtered = q
+      ? appState.posts.filter((p) =>
+          [p.author, p.title, p.caption, p.music, p.badge]
+            .filter(Boolean)
+            .some((field) => String(field).toLowerCase().includes(q))
+        )
+      : appState.posts;
+
+    renderStories();
+    renderPostsInto("feedContainer", filtered);
+    renderReelsAndExplore(filtered);
+    renderProfile();
+    renderTabs();
+  }
+
+  // ग्लोबल रेफ़रेंस ताकि Part 3 का IndexedDB / मीडिया लॉजिक सीधे स्टेट और रेंडर से जुड़ सके
+  window.ZiyaApp = {
+    getState: () => appState,
+    setState: (partialOrFull) => {
+      if (typeof partialOrFull === "function") {
+        appState = partialOrFull(appState) || appState;
+      } else if (partialOrFull && typeof partialOrFull === "object") {
+        appState = { ...appState, ...partialOrFull };
+      }
+      saveState(appState);
+      renderApp(appState);
+    },
+    renderApp
+  };
+  window.renderApp = renderApp;
+
+  // UI इवेंट्स जोड़ें
+  window.addEventListener("DOMContentLoaded", () => {
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const storyMusicBtn = document.getElementById("storyMusicBtn");
+    const addStoryMediaBtn = document.getElementById("addStoryMediaBtn");
+    const galleryPickerBtn = document.getElementById("galleryPickerBtn");
+    const aiIdeaBtn = document.getElementById("aiIdeaBtn");
+    const aiOutput = document.getElementById("aiOutput");
+
+    if (searchInput) {
+      searchInput.value = appState.searchQuery || "";
+      searchInput.addEventListener("input", (e) => {
+        appState.searchQuery = e.target.value;
+        saveState();
+        renderApp(appState);
+      });
+    }
+
+    if (clearSearchBtn) {
+      clearSearchBtn.addEventListener("click", () => {
+        appState.searchQuery = "";
+        if (searchInput) searchInput.value = "";
+        saveState();
+        renderApp(appState);
+      });
+    }
+
+    if (storyMusicBtn) {
+      storyMusicBtn.addEventListener("click", cycleMyStoryMusic);
+    }
+
+    if (addStoryMediaBtn) {
+      addStoryMediaBtn.addEventListener("click", () => {
+        window.__ziyaTargetMode = "story";
+        if (typeof window.openZiyaGalleryPicker === "function") {
+          window.openZiyaGalleryPicker();
+        }
+      });
+    }
+
+    if (galleryPickerBtn) {
+      galleryPickerBtn.addEventListener("click", () => {
+        window.__ziyaTargetMode = "post";
+        if (typeof window.openZiyaGalleryPicker === "function") {
+          window.openZiyaGalleryPicker();
+        }
+      });
+    }
+
+    if (aiIdeaBtn && aiOutput) {
+      let ideaIdx = 0;
+      const ideas = [
+        "हुक: \"आज मैंने कुछ नया बनाया—आखिरी तक देखें!\"\nकैप्शन: हर दिन एक नया कदम। ज़ियाग्राम पर अपनी कहानी साझा करें।\nहैशटैग: #ज़ियाग्राम #क्रिएटर #नयादिन",
+        "हुक: \"सिर्फ़ 5 सेकंड में देखें आज की खास झलक!\"\nकैप्शन: सादगी में ही असली मज़ा है। आपका क्या विचार है?\nहैशटैग: #स्टोरी #वीडियो #ओरिजिनल"
+      ];
+      aiIdeaBtn.addEventListener("click", () => {
+        aiOutput.textContent = ideas[ideaIdx % ideas.length];
+        ideaIdx += 1;
+      });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.activeTab = btn.dataset.tab || "home";
+        saveState();
+        renderTabs();
+      });
+    });
+
+    renderApp(appState);
+  });
+})();
+<script>
+(() => {
+  const DB_NAME = "ZiyaMediaDB";
+  const DB_VERSION = 1;
+  const STORE_NAME = "mediaFiles";
+  const STORAGE_KEY = "ziyamangram_unified_state_v1";
+
+  let activeObjectUrls = [];
+
+  function revokeOldObjectUrls() {
+    for (const url of activeObjectUrls) {
+      try {
+        URL.revokeObjectURL(url);
+      } catch {}
+    }
+    activeObjectUrls = [];
+  }
+
+  function openMediaDB() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) {
+        reject(new Error("IndexedDB उपलब्ध नहीं है"));
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("DB नहीं खुल सका"));
+    });
+  }
+
+  async function saveMediaToDB(id, file) {
+    const db = await openMediaDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
+      store.put({
+        id,
+        blob: file,
+        type: file.type || "application/octet-stream",
+        name: file.name || "media",
+        savedAt: Date.now()
+      });
+      tx.oncomplete = () => resolve(id);
+      tx.onerror = () => reject(tx.error || new Error("मीडिया सेव नहीं हो सका"));
+    });
+  }
+
+  async function getMediaFromDB(id) {
+    if (!id) return null;
+    const db = await openMediaDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error || new Error("मीडिया नहीं मिल सका"));
+    });
+  }
+
+  function ensureGalleryInput() {
+    let input = document.querySelector('input[type="file"][data-ziya-gallery="1"]');
+    if (!input) {
+      input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*,video/*";
+      input.dataset.ziyaGallery = "1";
+      input.style.display = "none";
+      document.body.appendChild(input);
+
+      input.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          await addGalleryMediaToFeed(file);
+        }
+        e.target.value = "";
+      });
+    }
+    return input;
+  }
+
+  window.openZiyaGalleryPicker = () => {
+    const input = ensureGalleryInput();
+    input.click();
+  };
+
+  window.addGalleryMediaToFeed = async function addGalleryMediaToFeed(file) {
+    if (!file || !window.ZiyaApp) return;
+    const isVideo = (file.type || "").startsWith("video/");
+    const mediaType = isVideo ? "video" : "image";
+    const mediaKey = `media-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+    try {
+      await saveMediaToDB(mediaKey, file);
+    } catch {}
+
+    const objectUrl = URL.createObjectURL(file);
+    activeObjectUrls.push(objectUrl);
+
+    const captionInput = document.getElementById("captionInput");
+    const customCaption = captionInput ? captionInput.value.trim() : "";
+
+    if (window.__ziyaTargetMode === "story") {
+      window.__ziyaTargetMode = "post";
+      window.ZiyaApp.setState((prev) => {
+        const nextStories = [...(prev.stories || [])];
+        if (nextStories[0]) {
+          nextStories[0] = {
+            ...nextStories[0],
+            mediaKey,
+            mediaUrl: objectUrl,
+            mediaType,
+            music: nextStories[0].music || "सनराइज पल्स"
+          };
+        }
+        return {
+          ...prev,
+          stories: nextStories,
+          activities: [`स्टोरी मीडिया जोड़ा गया: ${file.name}`, ...(prev.activities || [])].slice(0, 20)
+        };
+      });
+      return;
+    }
+
+    const newPost = {
+      id: `post-${Date.now()}`,
+      author: (window.ZiyaApp.getState().userName) || "ज़िया यूज़र",
+      badge: isVideo ? "गैलरी वीडियो" : "गैलरी फ़ोटो",
+      title: file.name || (isVideo ? "नया वीडियो" : "नई फ़ोटो"),
+      caption: customCaption || (isVideo ? "गैलरी से जोड़ा गया वीडियो।" : "गैलरी से जोड़ी गई फ़ोटो।"),
+      mediaKey,
+      mediaUrl: objectUrl,
+      mediaType,
+      music: "क्रिएटर वाइब",
+      likes: 0,
+      likedByMe: false,
+      comments: []
+    };
+
+    if (captionInput) captionInput.value = "";
+
+    window.ZiyaApp.setState((prev) => ({
+      ...prev,
+      posts: [newPost, ...(prev.posts || [])],
+      activities: [`गैलरी मीडिया पोस्ट किया गया: ${file.name}`, ...(prev.activities || [])].slice(0, 20)
+    }));
+  };
+
+  window.hydrateStoredMedia = async function hydrateStoredMedia() {
+    if (!window.ZiyaApp) return;
+    revokeOldObjectUrls();
+    const state = window.ZiyaApp.getState();
+    let changed = false;
+
+    const nextPosts = [...(state.posts || [])];
+    for (let i = 0; i < nextPosts.length; i++) {
+      const p = nextPosts[i];
+      if (!p) continue;
+      if (typeof p.mediaUrl === "string" && p.mediaUrl.startsWith("blob:")) {
+        p.mediaUrl = "";
+        changed = true;
+      }
+      if (p.mediaKey) {
+        try {
+          const rec = await getMediaFromDB(p.mediaKey);
+          if (rec && rec.blob) {
+            const url = URL.createObjectURL(rec.blob);
+            activeObjectUrls.push(url);
+            if (p.mediaUrl !== url) {
+              nextPosts[i] = { ...p, mediaUrl: url, mediaType: p.mediaType || ((rec.type || "").startsWith("video/") ? "video" : "image") };
+              changed = true;
+            }
+          }
+        } catch {}
+      }
+    }
+
+    const nextStories = [...(state.stories || [])];
+    for (let i = 0; i < nextStories.length; i++) {
+      const s = nextStories[i];
+      if (!s) continue;
+      if (typeof s.mediaUrl === "string" && s.mediaUrl.startsWith("blob:")) {
+        s.mediaUrl = "";
+        changed = true;
+      }
+      if (s.mediaKey) {
+        try {
+          const rec = await getMediaFromDB(s.mediaKey);
+          if (rec && rec.blob) {
+            const url = URL.createObjectURL(rec.blob);
+            activeObjectUrls.push(url);
+            if (s.mediaUrl !== url) {
+              nextStories[i] = { ...s, mediaUrl: url };
+              changed = true;
+            }
+          }
+        } catch {}
+      }
+    }
+
+    if (changed) {
+      window.ZiyaApp.setState((prev) => ({
+        ...prev,
+        posts: nextPosts,
+        stories: nextStories
+      }));
+    } else if (typeof window.renderApp === "function") {
+      window.renderApp(window.ZiyaApp.getState());
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    ensureGalleryInput();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        let cleaned = false;
+        if (Array.isArray(parsed.posts)) {
+          for (const p of parsed.posts) {
+            if (p && typeof p.mediaUrl === "string" && p.mediaUrl.startsWith("blob:")) {
+              p.mediaUrl = "";
+              cleaned = true;
+            }
+          }
+        }
+        if (cleaned) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        }
+      }
+    } catch {}
+    await window.hydrateStoredMedia();
+  });
+})();
+</script>
+</body>
+</html>
