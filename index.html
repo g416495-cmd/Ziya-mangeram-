@@ -1152,6 +1152,64 @@ window.addEventListener("DOMContentLoaded", () => {
     hookGalleryInputs();
   }
 })();
+(() => {
+  // 1. यदि पेज में पहले से <input type="file"> नहीं है, तो एक छिपा हुआ गैलरी इनपुट तैयार रखें
+  function ensureGalleryInput() {
+    let input = document.querySelector('input[type="file"][data-ziya-auto="1"]');
+    if (!input) {
+      input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*,video/*";
+      input.dataset.ziyaAuto = "1";
+      input.style.display = "none";
+      document.body.appendChild(input);
+
+      input.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file && typeof addGalleryMediaToFeed === "function") {
+          await addGalleryMediaToFeed(file);
+        }
+        e.target.value = "";
+      });
+    }
+    return input;
+  }
+
+  // 2. गैलरी से मीडिया चुनने के लिए आसान ग्लोबल फंक्शन (किसी भी बटन या कंसोल से कॉल करने योग्य)
+  window.openZiyaGalleryPicker = () => {
+    const input = ensureGalleryInput();
+    input.click();
+  };
+
+  // 3. पुराने टूटे हुए blob: लिंक साफ़ करें और पेज लोड पर IndexedDB से मीडिया रिस्टोर करें
+  window.addEventListener("DOMContentLoaded", async () => {
+    ensureGalleryInput();
+
+    const storageKey = "ziyamangram_unified_state_v1";
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+      try {
+        const st = JSON.parse(raw);
+        if (st && Array.isArray(st.posts)) {
+          let cleaned = false;
+          for (const p of st.posts) {
+            if (p && typeof p.mediasSrc === "string" && p.mediasSrc.startsWith("blob:")) {
+              p.mediasSrc = "";
+              cleaned = true;
+            }
+          }
+          if (cleaned) {
+            localStorage.setItem(storageKey, JSON.stringify(st));
+          }
+        }
+      } catch {}
+    }
+
+    if (typeof hydrateStoredMedia === "function") {
+      await hydrateStoredMedia();
+    }
+  });
+})();
 
   </script>
 </body>
