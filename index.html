@@ -2,60 +2,120 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ज़ियाग्राम — Ziyagram</title>
   <style>
     :root {
-      --bg: #f4f6fb;
-      --card: #ffffff;
-      --text: #141824;
-      --muted: #5c6578;
-      --primary: #1d6ef2;
-      --primary-soft: #e8f0fe;
-      --border: #e3e8f0;
-      --radius: 14px;
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0a66ff;
+      --primary-dark: #0050d8;
+      --primary-soft: #eaf2ff;
+      --danger: #ef4444;
+      --success: #10b981;
+      --ig-grad: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 78px;
-      line-height: 1.45;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
     }
 
     .app-shell {
-      max-width: 680px;
+      max-width: 520px;
       margin: 0 auto;
-      padding: 12px 12px 24px;
+      padding: 12px 12px 86px 12px;
+      min-height: 100vh;
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+      box-shadow: var(--shadow);
     }
 
+    /* Top Header & Search */
     .top-brand {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--ig-grad);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(220, 39, 67, 0.25);
     }
 
     .brand-title {
-      font-size: 1.2rem;
+      font-size: 21px;
       font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 3px 10px;
+      border-radius: 999px;
     }
 
     .search-row {
@@ -64,216 +124,484 @@
       align-items: center;
     }
 
-    .search-input,
-    .text-input {
-      width: 100%;
-      padding: 10px 12px;
+    .search-input {
+      flex: 1;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      background: #fafbfe;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
       color: var(--text);
-      outline: none;
     }
 
-    .search-input:focus,
-    .text-input:focus {
+    .search-input:focus {
       border-color: var(--primary);
       background: #fff;
     }
 
+    /* Common Buttons */
     .btn {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
       font-weight: 600;
-      cursor: pointer;
+      font-size: 13.5px;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
       white-space: nowrap;
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    .btn:hover {
+      background: #eef2f7;
     }
 
     .btn-primary {
       background: var(--primary);
+      color: #ffffff;
       border-color: var(--primary);
-      color: #fff;
+      box-shadow: 0 4px 12px rgba(10, 102, 255, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
     }
 
     .btn-soft {
       background: var(--primary-soft);
-      border-color: transparent;
       color: var(--primary);
+      border-color: #cfe0ff;
     }
 
-    .stories-strip {
-      display: flex;
-      gap: 14px;
-      overflow-x: auto;
-      padding-bottom: 4px;
+    .btn-soft:hover {
+      background: #dce9ff;
     }
 
-    .story-item {
-      min-width: 78px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 5px;
-      cursor: pointer;
+    .btn-danger-soft {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
     }
 
-    .story-avatar {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      border: 2px solid var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 1.05rem;
-      overflow: hidden;
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12.5px;
+      border-radius: 10px;
     }
 
-    .story-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .story-name {
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .story-music {
-      font-size: 0.72rem;
-      color: var(--muted);
-      max-width: 82px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
+    /* Section Headers */
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
       margin-bottom: 10px;
     }
 
     .section-title {
-      font-size: 1rem;
+      font-size: 16px;
       font-weight: 700;
+      color: var(--text);
     }
 
     .muted {
-      font-size: 0.84rem;
       color: var(--muted);
+      font-size: 12.5px;
     }
 
-    .action-row {
+    .action-group {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
+      align-items: center;
+      gap: 6px;
+    }
+    /* Stories Strip */
+    .stories-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 2px 8px 2px;
+      scrollbar-width: none;
     }
 
-    .post-card {
-      background: var(--card);
+    .stories-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 68px;
+      flex-shrink: 0;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .story-ring {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: var(--ig-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-ring.seen {
+      background: #cbd5e1;
+    }
+
+    .story-ring.add-ring {
+      background: var(--primary-soft);
+      border: 1.5px dashed var(--primary);
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .story-label {
+      font-size: 11.5px;
+      color: var(--text);
+      text-align: center;
+      max-width: 68px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Composer & AI Box */
+    .field-input, .field-textarea {
+      width: 100%;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .field-textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .preview-box {
+      margin-top: 10px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      position: relative;
+    }
+
+    .preview-box img, .preview-box video {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .audio-pill {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fdf2f8;
+      color: #be185d;
+      border: 1px solid #fbcfe8;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ai-box {
+      margin-top: 10px;
+      background: #f8faff;
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .ai-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ai-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ai-output {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ai-suggestion {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Feed Post Cards */
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
     }
 
     .post-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
+      padding: 11px 14px;
+    }
+
+    .post-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .post-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--ig-grad);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .post-author {
+      font-size: 14px;
       font-weight: 700;
-      font-size: 0.95rem;
+    }
+
+    .post-meta {
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
     .post-media {
       width: 100%;
+      background: #000;
+      max-height: 440px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .post-media img, .post-media video {
+      width: 100%;
       max-height: 440px;
       object-fit: cover;
-      border-radius: 10px;
-      margin: 8px 0;
-      background: #0f172a;
       display: block;
     }
 
-    .comment-row {
+    .post-actions {
       display: flex;
-      gap: 8px;
-      margin-top: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 6px 14px;
     }
 
-    .comment-list {
-      margin-top: 8px;
-      font-size: 0.85rem;
-      color: var(--muted);
+    .post-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
-    .ai-box {
-      border: 1px dashed #b8cef8;
-      background: #f7faff;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-
-    .ai-output {
-      margin-top: 8px;
-      font-size: 0.88rem;
-      white-space: pre-line;
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 600;
       color: var(--text);
     }
 
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 30;
+    .icon-btn.liked {
+      color: var(--danger);
     }
 
-    .nav-btn {
-      border: none;
-      background: transparent;
-      padding: 12px 6px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--muted);
+    .icon-btn.saved {
+      color: var(--primary);
+    }
+
+    .post-body {
+      padding: 0 14px 12px 14px;
+    }
+
+    .post-likes {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .post-caption {
+      font-size: 13.5px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .comments-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .comment-item {
+      font-size: 12.5px;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .comment-input {
+      flex: 1;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    /* Explore Grid & Reels */
+    .explore-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .explore-tile {
+      aspect-ratio: 1 / 1;
+      background: #e2e8f0;
+      position: relative;
+      overflow: hidden;
       cursor: pointer;
     }
 
-    .nav-btn.active {
-      color: var(--primary);
-      background: #f4f8ff;
+    .explore-tile img, .explore-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
+    .reel-card {
+      background: #0f172a;
+      color: #fff;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .reel-card video, .reel-card img {
+      width: 100%;
+      max-height: 460px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .reel-overlay {
+      padding: 12px 14px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
+    }
+
+    /* Profile Card */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .profile-big-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--ig-grad);
+      color: #fff;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 6px;
+      margin-bottom: 12px;
+    }
+
+    .stat-num {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Tabs & Bottom Bar */
     .tab-panel {
       display: none;
     }
@@ -281,15 +609,111 @@
     .tab-panel.active {
       display: block;
     }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px 10px 6px;
+      z-index: 40;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .nav-btn {
+      flex: 1;
+      max-width: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Story Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .story-viewer {
+      width: 100%;
+      max-width: 420px;
+      background: #111827;
+      color: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .story-viewer img, .story-viewer video {
+      width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+      border-radius: 12px;
+      margin: 10px 0;
+      background: #000;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
+    <!-- Top Brand & Search Card -->
     <div class="card">
       <div class="top-brand">
-        <div class="brand-title">ज़ियाग्राम</div>
-        <span class="muted" id="statusBadge">तैयार</span>
+        <div class="brand-left">
+          <div class="brand-logo">ज़</div>
+          <div class="brand-title">ज़ियाग्राम</div>
+        </div>
+        <span class="status-badge" id="statusBadge">तैयार</span>
       </div>
+
       <div class="search-row">
         <input
           type="search"
@@ -301,827 +725,1203 @@
       </div>
     </div>
 
+    <!-- HOME TAB -->
     <section id="tab-home" class="tab-panel active">
+      <!-- Stories Card -->
       <div class="card">
         <div class="section-head">
           <div class="section-title">स्टोरीज़</div>
-          <div class="action-row" style="margin-top:0;">
-            <button type="button" class="btn btn-soft" id="addStoryMediaBtn">स्टोरी फ़ोटो</button>
-            <button type="button" class="btn" id="storyMusicBtn">♪ गाना चुनें</button>
+          <div class="action-group">
+            <button type="button" class="btn btn-soft btn-sm" id="storyPhotoBtn">स्टोरी फ़ोटो</button>
+            <button type="button" class="btn btn-sm" id="storyAudioBtn">♪ गाना चुनें</button>
           </div>
         </div>
-        <div class="stories-strip" id="storiesContainer"></div>
+        <div class="muted" id="storyAudioLabel">कोई गाना नहीं चुना गया</div>
+        <div class="stories-strip" id="storiesStrip"></div>
       </div>
 
+      <!-- Create Post / Gallery Card -->
       <div class="card">
         <div class="section-head">
-          <div>
-            <div class="section-title">नया पोस्ट / गैलरी मीडिया</div>
-            <div class="muted">गैलरी से फ़ोटो या वीडियो जोड़ें (रीलोड के बाद भी सुरक्षित)</div>
-          </div>
-          <button type="button" class="btn btn-primary" id="galleryPickerBtn">गैलरी से चुनें</button>
+          <div class="section-title">नया पोस्ट / गैलरी मीडिया</div>
+          <span class="muted" id="mediaStatusText">कोई मीडिया नहीं</span>
         </div>
+        <div class="muted">गैलरी से फ़ोटो या वीडियो जोड़ें (रीलोड के बाद भी सुरक्षित)</div>
+
+        <div class="action-group" style="margin-top: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" id="galleryPickBtn">गैलरी से चुनें</button>
+          <button type="button" class="btn btn-soft" id="reelPickBtn">रील वीडियो चुनें</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="clearDraftBtn" style="display: none;">हटाएं</button>
+        </div>
+
+        <div class="preview-box" id="mediaPreviewBox" style="display: none;"></div>
+        <div id="selectedAudioBadge" style="display: none;"></div>
+
         <input
           type="text"
           id="captionInput"
-          class="text-input"
+          class="field-input"
           placeholder="कैप्शन लिखें (वैकल्पिक)..."
         />
+
+        <!-- AI Assistant Box -->
         <div class="ai-box">
-          <div class="section-head" style="margin-bottom:0;">
+          <div class="ai-head">
             <div>
-              <strong>वीडियो / पोस्ट AI असिस्टेंट</strong>
+              <div class="ai-title">वीडियो / पोस्ट AI असिस्टेंट</div>
               <div class="muted">हुक, कैप्शन और हैशटैग सुझाव पाएं</div>
             </div>
-            <button type="button" class="btn btn-soft" id="aiIdeaBtn">AI आइडिया बनाएं</button>
+            <button type="button" class="btn btn-soft btn-sm" id="aiIdeaBtn">AI आइडिया बनाएं</button>
           </div>
-          <div class="ai-output" id="aiOutput"></div>
+          <div class="ai-output" id="aiOutputBox"></div>
+        </div>
+
+        <div class="action-group" style="margin-top: 12px; justify-content: flex-end;">
+          <button type="button" class="btn btn-primary" id="publishPostBtn">पोस्ट शेयर करें</button>
         </div>
       </div>
 
+      <!-- Main Feed -->
       <div id="feedContainer"></div>
     </section>
 
+    <!-- REELS TAB -->
     <section id="tab-reels" class="tab-panel">
       <div class="card">
-        <div class="section-title" style="margin-bottom:6px;">रील्स</div>
-        <div class="muted" id="reelsInfo">शॉर्ट वीडियो फ़ीड</div>
+        <div class="section-head">
+          <div class="section-title">रील्स</div>
+          <button type="button" class="btn btn-primary btn-sm" id="quickAddReelBtn">+ नई रील</button>
+        </div>
+        <div class="muted">छोटे वीडियो और क्रिएटिव रील्स देखें</div>
       </div>
       <div id="reelsContainer"></div>
     </section>
 
+    <!-- EXPLORE TAB -->
     <section id="tab-explore" class="tab-panel">
       <div class="card">
-        <div class="section-title" style="margin-bottom:6px;">एक्सप्लोर</div>
-        <div class="muted">नई पोस्ट और ट्रेंडिंग आइडिया</div>
+        <div class="section-head">
+          <div class="section-title">एक्सप्लोर</div>
+          <span class="muted">सभी फ़ोटो और वीडियो</span>
+        </div>
+        <div class="explore-grid" id="exploreGrid"></div>
       </div>
-      <div id="exploreContainer"></div>
     </section>
 
+    <!-- PROFILE TAB -->
     <section id="tab-profile" class="tab-panel">
       <div class="card">
-        <div class="section-title" id="profileName">ज़िया यूज़र</div>
-        <div class="muted" id="profileStats">0 पोस्ट • 0 फ़ॉलोइंग</div>
+        <div class="profile-header">
+          <div class="profile-big-avatar" id="profileAvatarChar">ज़</div>
+          <div style="flex: 1;">
+            <div style="font-size: 18px; font-weight: 800;" id="profileDisplayName">ज़ियाग्राम क्रिएटर</div>
+            <div class="muted" id="profileHandle">@ziyagram.creator</div>
+            <div class="muted" id="profileBioText" style="margin-top: 4px;">रचनात्मक पोस्ट, रील्स और स्टोरीज़।</div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div>
+            <div class="stat-num" id="statPostsCount">0</div>
+            <div class="stat-label">पोस्ट्स</div>
+          </div>
+          <div>
+            <div class="stat-num" id="statSavedCount">0</div>
+            <div class="stat-label">सेव किए गए</div>
+          </div>
+          <div>
+            <div class="stat-num" id="statStoriesCount">0</div>
+            <div class="stat-label">स्टोरीज़</div>
+          </div>
+        </div>
+
+        <div class="action-group" style="flex-wrap: wrap;">
+          <button type="button" class="btn btn-soft btn-sm" id="toggleEditProfileBtn">प्रोफ़ाइल बदलें</button>
+          <button type="button" class="btn btn-sm" id="showSavedBtn">सेव पोस्ट देखें</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="resetDemoBtn">डेमो रीसेट</button>
+        </div>
+
+        <div id="editProfileForm" style="display: none; margin-top: 12px;">
+          <input type="text" id="editNameInput" class="field-input" placeholder="अपना नाम लिखें" />
+          <input type="text" id="editBioInput" class="field-input" placeholder="अपना बायो लिखें" />
+          <div class="action-group" style="margin-top: 8px; justify-content: flex-end;">
+            <button type="button" class="btn btn-primary btn-sm" id="saveProfileBtn">सेव करें</button>
+          </div>
+        </div>
       </div>
+
       <div class="card">
-        <div class="section-title" style="margin-bottom:8px;">गतिविधि लॉग</div>
-        <div id="activityContainer" class="muted">अभी कोई नई गतिविधि नहीं है।</div>
+        <div class="section-head">
+          <div class="section-title" id="profileGalleryTitle">मेरी पोस्ट्स</div>
+          <span class="muted" id="profileGalleryCount">0</span>
+        </div>
+        <div class="explore-grid" id="profilePostsGrid"></div>
       </div>
     </section>
   </div>
 
+  <!-- Hidden File Inputs -->
+  <input type="file" id="galleryFileInput" accept="image/*,video/*" style="display: none;" />
+  <input type="file" id="reelFileInput" accept="video/*" style="display: none;" />
+  <input type="file" id="storyPhotoInput" accept="image/*" style="display: none;" />
+  <input type="file" id="storyAudioInput" accept="audio/*" style="display: none;" />
+
+  <!-- Story Viewer Modal -->
+  <div class="modal-backdrop" id="storyModal">
+    <div class="story-viewer">
+      <div class="section-head" style="margin-bottom: 6px;">
+        <div>
+          <div id="storyViewerUser" style="font-weight: 700; font-size: 15px;">स्टोरी</div>
+          <div id="storyViewerAudio" style="font-size: 12px; color: #f9a8d4;"></div>
+        </div>
+        <button type="button" class="btn btn-sm" id="closeStoryModalBtn" style="background:#1f2937; color:#fff; border-color:#374151;">बंद करें ✕</button>
+      </div>
+      <div id="storyViewerMedia"></div>
+      <div id="storyViewerCaption" style="font-size: 13.5px; color: #e5e7eb; margin-top: 6px;"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastBox"></div>
+  <!-- Bottom Navigation -->
   <nav class="bottom-nav" aria-label="मुख्य नेविगेशन">
-    <button type="button" class="nav-btn active" data-tab="home">होम</button>
-    <button type="button" class="nav-btn" data-tab="reels">रील्स</button>
-    <button type="button" class="nav-btn" data-tab="explore">एक्सप्लोर</button>
-    <button type="button" class="nav-btn" data-tab="profile">प्रोफ़ाइल</button>
+    <button type="button" class="nav-btn active" data-tab="tab-home" id="navHomeBtn">
+      <span>🏠</span>
+      <span>होम</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-reels" id="navReelsBtn">
+      <span>🎬</span>
+      <span>रील्स</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-explore" id="navExploreBtn">
+      <span>🧭</span>
+      <span>एक्सप्लोर</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-profile" id="navProfileBtn">
+      <span>👤</span>
+      <span>प्रोफ़ाइल</span>
+    </button>
   </nav>
-<script>
-(() => {
-  const STORAGE_KEY = "ziyamangram_unified_state_v1";
 
-  const MUSIC_OPTIONS = [
-    { title: "लो-फ़ाई बीट #1", freq: 261.63 },
-    { title: "क्रिएटर वाइब", freq: 329.63 },
-    { title: "सनराइज पल्स", freq: 392.00 },
-    { title: "नाइट ड्राइव लूप", freq: 440.00 }
-  ];
+  <script>
+    (function () {
+      "use strict";
 
-  const defaultState = () => ({
-    userName: "ज़िया यूज़र",
-    following: [],
-    activeTab: "home",
-    searchQuery: "",
-    stories: [
-      { id: "s-me", author: "आपकी स्टोरी", initials: "✓", mediaUrl: "", mediaType: "", music: "" },
-      { id: "s-riya", author: "रिया", initials: "रि", mediaUrl: "", mediaType: "", music: "लो-फ़ाई बीट #1" },
-      { id: "s-ram", author: "राम", initials: "रा", mediaUrl: "", mediaType: "", music: "क्रिएटर वाइब" }
-    ],
-    posts: [
-      {
-        id: "p-welcome-1",
-        author: "ज़िया यूज़र",
-        badge: "ज़ियाग्राम पोस्ट",
-        title: "ज़ियाग्राम v1 तैयार",
-        caption: "अपना ओरिजिनल सोशल स्पेस—गैलरी मीडिया, स्टोरी और आइडियाज़ के साथ।",
-        mediaKey: "",
-        mediaUrl: "",
-        mediaType: "",
-        music: "सनराइज पल्स",
-        likes: 1,
-        likedByMe: false,
-        comments: ["शानदार शुरुआत!"]
-      }
-    ],
-    activities: ["ज़ियाग्राम v1 शुरू किया गया।"]
-  });
+      const STORAGE_KEY = "ziyagram_state_v1";
+      const DB_NAME = "ZiyagramMediaDB";
+      const DB_STORE = "mediaFiles";
 
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultState();
-      const parsed = JSON.parse(raw);
-      const base = defaultState();
-      return {
-        ...base,
-        ...parsed,
-        following: Array.isArray(parsed.following) ? parsed.following : base.following,
-        stories: Array.isArray(parsed.stories) && parsed.stories.length ? parsed.stories : base.stories,
-        posts: Array.isArray(parsed.posts) ? parsed.posts : base.posts,
-        activities: Array.isArray(parsed.activities) ? parsed.activities : base.activities
+      const DEFAULT_STATE = {
+        profile: {
+          name: "ज़ियाग्राम क्रिएटर",
+          handle: "@ziyagram.creator",
+          bio: "रचनात्मक पोस्ट, रील्स और स्टोरीज़।"
+        },
+        stories: [
+          {
+            id: "s-demo-1",
+            user: "आर्यन",
+            avatarChar: "आ",
+            mediaType: "image",
+            mediaUrl: "",
+            mediaKey: "",
+            caption: "सुबह की पहली चाय और नई शुरुआत ☕",
+            audioName: "सुबह की धुन - लो-फाई",
+            seen: false,
+            time: "15 मि. पहले"
+          },
+          {
+            id: "s-demo-2",
+            user: "मीरा",
+            avatarChar: "मी",
+            mediaType: "image",
+            mediaUrl: "",
+            mediaKey: "",
+            caption: "आज का स्टूडियो वाइब ✨",
+            audioName: "सियाराम वाइब्स",
+            seen: false,
+            time: "1 घंटा पहले"
+          }
+        ],
+        posts: [
+          {
+            id: "p-demo-1",
+            author: "ज़ियाग्राम क्रिएटर",
+            avatarChar: "ज़",
+            kind: "post",
+            mediaType: "none",
+            mediaUrl: "",
+            mediaKey: "",
+            audioName: "",
+            caption: "ज़ियाग्राम पर आपका स्वागत है! गैलरी से फ़ोटो या रील चुनें और शेयर करें। #ज़ियाग्राम #क्रिएटर",
+            likes: 24,
+            liked: false,
+            saved: false,
+            time: "अभी",
+            comments: [
+              { user: "आर्यन", text: "बहुत शानदार शुरुआत!" }
+            ]
+          },
+          {
+            id: "p-demo-2",
+            author: "मीरा",
+            avatarChar: "मी",
+            kind: "reel",
+            mediaType: "none",
+            mediaUrl: "",
+            mediaKey: "",
+            audioName: "ट्रेंडिंग बीट #1",
+            caption: "छोटी रील्स, बड़े आइडियाज़ 🎬 #रील्स #ज़ियाग्राम",
+            likes: 41,
+            liked: true,
+            saved: true,
+            time: "2 घंटे पहले",
+            comments: []
+          }
+        ]
       };
-    } catch {
-      return defaultState();
-    }
-  }
+      let state = loadInitialState();
+      let draftMedia = {
+        file: null,
+        dataUrl: "",
+        mediaType: "none",
+        kind: "post"
+      };
+      let draftAudioName = "";
+      let activeStoryAudioName = "";
+      let showOnlySavedInProfile = false;
+      let mediaDbPromise = null;
 
-  let appState = loadState();
+      function cloneDefaultState() {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
 
-  function saveState(nextState = appState) {
-    appState = nextState;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    } catch {}
-  }
+      function loadInitialState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefaultState();
+          const parsed = JSON.parse(raw);
+          const base = cloneDefaultState();
+          return {
+            profile: Object.assign({}, base.profile, parsed.profile || {}),
+            stories: Array.isArray(parsed.stories) ? parsed.stories : base.stories,
+            posts: Array.isArray(parsed.posts) ? parsed.posts : base.posts
+          };
+        } catch (err) {
+          return cloneDefaultState();
+        }
+      }
 
-  function logActivity(text) {
-    appState.activities = [text, ...(appState.activities || [])].slice(0, 20);
-    saveState();
-  }
+      function persistState() {
+        try {
+          const lightweight = {
+            profile: state.profile,
+            stories: state.stories.map(function (s) {
+              return Object.assign({}, s, {
+                mediaUrl: s.mediaUrl && s.mediaUrl.startsWith("data:") ? "" : (s.mediaUrl || "")
+              });
+            }),
+            posts: state.posts.map(function (p) {
+              return Object.assign({}, p, {
+                mediaUrl: p.mediaUrl && p.mediaUrl.startsWith("data:") ? "" : (p.mediaUrl || "")
+              });
+            })
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
+        } catch (err) {
+          showToast("स्टोरेज सीमा पूरी हुई, मीडिया सुरक्षित है");
+        }
+      }
 
-  let audioCtx = null;
-  function playTonePreview(musicTitle) {
-    const found = MUSIC_OPTIONS.find((m) => m.title === musicTitle);
-    const freq = found ? found.freq : 349.23;
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.55);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.56);
-    } catch {}
-  }
+      function openMediaDb() {
+        if (mediaDbPromise) return mediaDbPromise;
+        if (!("indexedDB" in window)) {
+          mediaDbPromise = Promise.resolve(null);
+          return mediaDbPromise;
+        }
+        mediaDbPromise = new Promise(function (resolve) {
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function (event) {
+              const db = event.target.result;
+              if (!db.objectStoreNames.contains(DB_STORE)) {
+                db.createObjectStore(DB_STORE);
+              }
+            };
+            req.onsuccess = function (event) {
+              resolve(event.target.result);
+            };
+            req.onerror = function () {
+              resolve(null);
+            };
+          } catch (e) {
+            resolve(null);
+          }
+        });
+        return mediaDbPromise;
+      }
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+      async function saveMediaToDb(key, blobOrDataUrl) {
+        if (!key || !blobOrDataUrl) return;
+        const db = await openMediaDb();
+        if (!db) return;
+        return new Promise(function (resolve) {
+          try {
+            const tx = db.transaction(DB_STORE, "readwrite");
+            tx.objectStore(DB_STORE).put(blobOrDataUrl, key);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
 
-  function renderStories() {
-    const container = document.getElementById("storiesContainer");
-    if (!container) return;
-    container.innerHTML = appState.stories
-      .map((st, idx) => {
-        const musicLabel = st.music ? `♪ ${escapeHtml(st.music)}` : "♪ गाना जोड़ें";
-        const avatarContent = st.mediaUrl
-          ? `<img src="${escapeHtml(st.mediaUrl)}" alt="${escapeHtml(st.author)}" />`
-          : escapeHtml(st.initials || st.author.slice(0, 1));
-        return `
-          <div class="story-item" data-story-idx="${idx}">
-            <div class="story-avatar">${avatarContent}</div>
-            <div class="story-name">${escapeHtml(st.author)}</div>
-            <div class="story-music" title="${escapeHtml(st.music || "गाना जोड़ें")}">${musicLabel}</div>
+      async function getMediaFromDb(key) {
+        if (!key) return null;
+        const db = await openMediaDb();
+        if (!db) return null;
+        return new Promise(function (resolve) {
+          try {
+            const tx = db.transaction(DB_STORE, "readonly");
+            const req = tx.objectStore(DB_STORE).get(key);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { resolve(null); };
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function clearMediaDb() {
+        const db = await openMediaDb();
+        if (!db) return;
+        return new Promise(function (resolve) {
+          try {
+            const tx = db.transaction(DB_STORE, "readwrite");
+            tx.objectStore(DB_STORE).clear();
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      window.hydrateStoredMedia = async function () {
+        let changed = false;
+        for (const p of state.posts) {
+          if (p && typeof p.mediaUrl === "string" && p.mediaUrl.startsWith("blob:")) {
+            p.mediaUrl = "";
+            changed = true;
+          }
+          if (p && p.mediaKey && !p.mediaUrl) {
+            const stored = await getMediaFromDb(p.mediaKey);
+            if (stored) {
+              p.mediaUrl = stored;
+            }
+          }
+        }
+        for (const s of state.stories) {
+          if (s && typeof s.mediaUrl === "string" && s.mediaUrl.startsWith("blob:")) {
+            s.mediaUrl = "";
+            changed = true;
+          }
+          if (s && s.mediaKey && !s.mediaUrl) {
+            const stored = await getMediaFromDb(s.mediaKey);
+            if (stored) {
+              s.mediaUrl = stored;
+            }
+          }
+        }
+        if (changed) {
+          persistState();
+        }
+        renderAll();
+      };
+      function showToast(message) {
+        const toast = document.getElementById("toastBox");
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getSearchQuery() {
+        const inp = document.getElementById("searchInput");
+        return inp ? inp.value.trim().toLowerCase() : "";
+      }
+
+      function matchesQuery(item, q) {
+        if (!q) return true;
+        const fields = [
+          item.caption || "",
+          item.author || "",
+          item.user || "",
+          item.audioName || "",
+          item.kind || ""
+        ];
+        return fields.join(" ").toLowerCase().includes(q);
+      }
+
+      function renderStories() {
+        const strip = document.getElementById("storiesStrip");
+        if (!strip) return;
+        const q = getSearchQuery();
+        const filteredStories = state.stories.filter(function (s) {
+          return matchesQuery(s, q);
+        });
+
+        let html = `
+          <div class="story-item" id="addStoryTile">
+            <div class="story-ring add-ring">
+              <div class="story-avatar">+</div>
+            </div>
+            <div class="story-label">नई स्टोरी</div>
           </div>
         `;
-      })
-      .join("");
 
-    container.querySelectorAll(".story-item").forEach((el) => {
-      el.addEventListener("click", () => {
-        const idx = Number(el.dataset.storyIdx);
-        const story = appState.stories[idx];
+        filteredStories.forEach(function (story) {
+          const ringClass = story.seen ? "story-ring seen" : "story-ring";
+          html += `
+            <div class="story-item" data-story-id="${escapeHtml(story.id)}">
+              <div class="${ringClass}">
+                <div class="story-avatar">${escapeHtml(story.avatarChar || "ज़")}</div>
+              </div>
+              <div class="story-label">${escapeHtml(story.user || "क्रिएटर")}</div>
+            </div>
+          `;
+        });
+
+        strip.innerHTML = html;
+
+        const addTile = document.getElementById("addStoryTile");
+        if (addTile) {
+          addTile.addEventListener("click", function () {
+            const photoInp = document.getElementById("storyPhotoInput");
+            if (photoInp) photoInp.click();
+          });
+        }
+
+        strip.querySelectorAll("[data-story-id]").forEach(function (el) {
+          el.addEventListener("click", function () {
+            openStoryModal(el.getAttribute("data-story-id"));
+          });
+        });
+      }
+
+      function openStoryModal(storyId) {
+        const story = state.stories.find(function (s) { return s.id === storyId; });
         if (!story) return;
-        if (story.music) {
-          playTonePreview(story.music);
-          logActivity(`${story.author} की स्टोरी का गाना "${story.music}" चलाया गया।`);
-        } else if (idx === 0) {
-          cycleMyStoryMusic();
-        }
-        renderApp(appState);
-      });
-    });
-  }
+        story.seen = true;
+        persistState();
+        renderStories();
 
-  function cycleMyStoryMusic() {
-    const myStory = appState.stories[0];
-    if (!myStory) return;
-    const currentIdx = MUSIC_OPTIONS.findIndex((m) => m.title === myStory.music);
-    const nextMusic = MUSIC_OPTIONS[(currentIdx + 1) % MUSIC_OPTIONS.length];
-    myStory.music = nextMusic.title;
-    saveState();
-    playTonePreview(nextMusic.title);
-    logActivity(`आपकी स्टोरी में गाना "${nextMusic.title}" सेट किया गया।`);
-    renderApp(appState);
-  }
+        const modal = document.getElementById("storyModal");
+        const userEl = document.getElementById("storyViewerUser");
+        const audioEl = document.getElementById("storyViewerAudio");
+        const mediaEl = document.getElementById("storyViewerMedia");
+        const capEl = document.getElementById("storyViewerCaption");
 
-  function renderPostsInto(targetId, list) {
-    const container = document.getElementById(targetId);
-    if (!container) return;
+        if (userEl) userEl.textContent = (story.user || "क्रिएटर") + " • " + (story.time || "अभी");
+        if (audioEl) audioEl.textContent = story.audioName ? ("♪ " + story.audioName) : "";
+        if (capEl) capEl.textContent = story.caption || "";
 
-    if (!list.length) {
-      container.innerHTML = `<div class="card"><div class="muted">दिखाने के लिए कोई पोस्ट नहीं मिली।</div></div>`;
-      return;
-    }
-
-    container.innerHTML = list
-      .map((post) => {
-        const isFollowed = appState.following.includes(post.author);
-        const mediaHtml = post.mediaUrl
-          ? post.mediaType === "video"
-            ? `<video class="post-media" src="${escapeHtml(post.mediaUrl)}" controls playsinline></video>`
-            : `<img class="post-media" src="${escapeHtml(post.mediaUrl)}" alt="${escapeHtml(post.title || "पोस्ट")}" />`
-          : "";
-
-        const commentsHtml = (post.comments || [])
-          .map((c) => `<div>• ${escapeHtml(c)}</div>`)
-          .join("");
-
-        return `
-          <article class="post-card" data-post-id="${escapeHtml(post.id)}">
-            <div class="post-top">
-              <div>
-                <span class="post-author">${escapeHtml(post.author)}</span>
-                <span class="muted"> • ${escapeHtml(post.badge || "पोस्ट")}</span>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn" data-action="follow" data-author="${escapeHtml(post.author)}">
-                  ${isFollowed ? "फ़ॉलोइंग" : "फ़ॉलो करें"}
-                </button>
-                <button type="button" class="btn" data-action="music" data-music="${escapeHtml(post.music || "क्रिएटर वाइब")}">
-                  ♪ ${escapeHtml(post.music || "गाना बदलें")}
-                </button>
-              </div>
-            </div>
-            ${post.title ? `<div style="font-weight:700;margin-bottom:4px;">${escapeHtml(post.title)}</div>` : ""}
-            ${post.caption ? `<div class="muted" style="color:var(--text);">${escapeHtml(post.caption)}</div>` : ""}
-            ${mediaHtml}
-            <div class="action-row">
-              <button type="button" class="btn ${post.likedByMe ? "btn-soft" : ""}" data-action="like">
-                लाइक (${Number(post.likes || 0)})
-              </button>
-            </div>
-            <div class="comment-row">
-              <input type="text" class="text-input comment-input" placeholder="कमेंट लिखें..." />
-              <button type="button" class="btn btn-primary" data-action="comment">भेजें</button>
-            </div>
-            <div class="comment-list">${commentsHtml}</div>
-          </article>
-        `;
-      })
-      .join("");
-
-    container.querySelectorAll("[data-action]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const action = btn.dataset.action;
-        const card = btn.closest("[data-post-id]");
-        const postId = card ? card.dataset.postId : "";
-        const post = appState.posts.find((p) => p.id === postId);
-
-        if (action === "follow") {
-          const author = btn.dataset.author;
-          if (!author) return;
-          if (appState.following.includes(author)) {
-            appState.following = appState.following.filter((x) => x !== author);
-            logActivity(`${author} को अनफ़ॉलो किया गया।`);
+        if (mediaEl) {
+          if (story.mediaUrl && story.mediaType === "video") {
+            mediaEl.innerHTML = `<video src="${story.mediaUrl}" controls autoplay playsinline></video>`;
+          } else if (story.mediaUrl) {
+            mediaEl.innerHTML = `<img src="${story.mediaUrl}" alt="स्टोरी" />`;
           } else {
-            appState.following.push(author);
-            logActivity(`${author} को फ़ॉलो किया गया।`);
+            mediaEl.innerHTML = `<div style="padding:48px 18px; text-align:center; background:#1f2937; border-radius:12px; font-size:18px; font-weight:700;">${escapeHtml(story.caption || "ज़ियाग्राम स्टोरी ✨")}</div>`;
           }
-          saveState();
-          renderApp(appState);
+        }
+
+        if (modal) modal.classList.add("open");
+      }
+
+      function closeStoryModal() {
+        const modal = document.getElementById("storyModal");
+        const mediaEl = document.getElementById("storyViewerMedia");
+        if (mediaEl) mediaEl.innerHTML = "";
+        if (modal) modal.classList.remove("open");
+      }
+
+      function renderFeed() {
+        const container = document.getElementById("feedContainer");
+        if (!container) return;
+        const q = getSearchQuery();
+        const list = state.posts.filter(function (p) { return matchesQuery(p, q); });
+
+        if (!list.length) {
+          container.innerHTML = `<div class="card" style="text-align:center;"><div class="muted">कोई पोस्ट नहीं मिली।</div></div>`;
           return;
         }
 
-        if (action === "music") {
-          const currentIdx = post ? MUSIC_OPTIONS.findIndex((m) => m.title === post.music) : -1;
-          const nextMusic = MUSIC_OPTIONS[(currentIdx + 1) % MUSIC_OPTIONS.length];
-          if (post) {
-            post.music = nextMusic.title;
-            saveState();
+        container.innerHTML = list.map(function (post) {
+          const likeClass = post.liked ? "icon-btn liked" : "icon-btn";
+          const saveClass = post.saved ? "icon-btn saved" : "icon-btn";
+          const kindLabel = post.kind === "reel" ? " • रील" : "";
+          const audioHtml = post.audioName
+            ? `<div class="audio-pill">♪ ${escapeHtml(post.audioName)}</div>`
+            : "";
+
+          let mediaHtml = "";
+          if (post.mediaUrl && post.mediaType === "video") {
+            mediaHtml = `<div class="post-media"><video src="${post.mediaUrl}" controls playsinline preload="metadata"></video></div>`;
+          } else if (post.mediaUrl && post.mediaType === "image") {
+            mediaHtml = `<div class="post-media"><img src="${post.mediaUrl}" alt="पोस्ट मीडिया" /></div>`;
           }
-          playTonePreview(nextMusic.title);
-          logActivity(`गाना "${nextMusic.title}" चुना गया।`);
-          renderApp(appState);
+
+          const commentsHtml = (post.comments || []).map(function (c) {
+            return `<div class="comment-item"><strong>${escapeHtml(c.user)}:</strong> ${escapeHtml(c.text)}</div>`;
+          }).join("");
+
+          return `
+            <article class="post-card" data-post-id="${escapeHtml(post.id)}">
+              <div class="post-top">
+                <div class="post-user">
+                  <div class="post-avatar">${escapeHtml(post.avatarChar || "ज़")}</div>
+                  <div>
+                    <div class="post-author">${escapeHtml(post.author || "क्रिएटर")}${kindLabel}</div>
+                    <div class="post-meta">${escapeHtml(post.time || "अभी")}</div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-sm" data-action="delete" data-id="${escapeHtml(post.id)}">हटाएं</button>
+              </div>
+              ${mediaHtml}
+              <div class="post-actions">
+                <div class="post-actions-left">
+                  <button type="button" class="${likeClass}" data-action="like" data-id="${escapeHtml(post.id)}">
+                    <span>${post.liked ? "❤️" : "🤍"}</span>
+                    <span>${Number(post.likes) || 0}</span>
+                  </button>
+                  <button type="button" class="icon-btn" data-action="focus-comment" data-id="${escapeHtml(post.id)}">
+                    <span>💬</span>
+                    <span>${(post.comments || []).length}</span>
+                  </button>
+                  <button type="button" class="icon-btn" data-action="share" data-id="${escapeHtml(post.id)}">
+                    <span>↗️</span>
+                  </button>
+                </div>
+                <button type="button" class="${saveClass}" data-action="save" data-id="${escapeHtml(post.id)}">
+                  <span>${post.saved ? "🔖 सेव है" : "📑 सेव"}</span>
+                </button>
+              </div>
+              <div class="post-body">
+                <div class="post-likes">${Number(post.likes) || 0} लाइक्स</div>
+                <div class="post-caption"><strong>${escapeHtml(post.author || "क्रिएटर")}</strong> ${escapeHtml(post.caption || "")}</div>
+                ${audioHtml}
+                <div class="comments-box">
+                  ${commentsHtml}
+                  <form class="comment-form" data-comment-form="${escapeHtml(post.id)}">
+                    <input type="text" class="comment-input" placeholder="कमेंट लिखें..." required />
+                    <button type="submit" class="btn btn-soft btn-sm">भेजें</button>
+                  </form>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+      function renderReels() {
+        const container = document.getElementById("reelsContainer");
+        if (!container) return;
+        const q = getSearchQuery();
+        const reels = state.posts.filter(function (p) {
+          return (p.kind === "reel" || p.mediaType === "video") && matchesQuery(p, q);
+        });
+
+        if (!reels.length) {
+          container.innerHTML = `<div class="card" style="text-align:center;"><div class="muted">अभी कोई रील उपलब्ध नहीं है। "+ नई रील" पर क्लिक करके वीडियो जोड़ें!</div></div>`;
           return;
         }
 
-        if (!post) return;
+        container.innerHTML = reels.map(function (reel) {
+          let mediaHtml = "";
+          if (reel.mediaUrl && reel.mediaType === "video") {
+            mediaHtml = `<video src="${reel.mediaUrl}" controls playsinline loop></video>`;
+          } else if (reel.mediaUrl && reel.mediaType === "image") {
+            mediaHtml = `<img src="${reel.mediaUrl}" alt="रील" />`;
+          } else {
+            mediaHtml = `<div style="padding:70px 16px; text-align:center; background:linear-gradient(135deg,#1e293b,#0f172a); font-size:16px; font-weight:700;">🎬 ${escapeHtml(reel.caption || "ज़ियाग्राम रील")}</div>`;
+          }
 
-        if (action === "like") {
-          post.likedByMe = !post.likedByMe;
-          post.likes = Math.max(0, Number(post.likes || 0) + (post.likedByMe ? 1 : -1));
-          logActivity(`${post.author} की पोस्ट को ${post.likedByMe ? "लाइक" : "अनलाइक"} किया गया।`);
-          saveState();
-          renderApp(appState);
-        } else if (action === "comment") {
-          const input = card.querySelector(".comment-input");
+          return `
+            <div class="reel-card">
+              ${mediaHtml}
+              <div class="reel-overlay">
+                <div style="font-weight:700; font-size:14px;">@${escapeHtml(reel.author || "क्रिएटर")}</div>
+                <div style="font-size:13px; margin-top:4px; color:#e2e8f0;">${escapeHtml(reel.caption || "")}</div>
+                ${reel.audioName ? `<div style="font-size:12px; color:#f9a8d4; margin-top:4px;">♪ ${escapeHtml(reel.audioName)}</div>` : ""}
+                <div style="display:flex; gap:12px; margin-top:10px;">
+                  <button type="button" class="btn btn-sm" data-action="like" data-id="${escapeHtml(reel.id)}" style="background:rgba(255,255,255,0.15); color:#fff; border:none;">
+                    ${reel.liked ? "❤️" : "🤍"} ${Number(reel.likes) || 0}
+                  </button>
+                  <button type="button" class="btn btn-sm" data-action="save" data-id="${escapeHtml(reel.id)}" style="background:rgba(255,255,255,0.15); color:#fff; border:none;">
+                    ${reel.saved ? "🔖 सेव है" : "📑 सेव"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderExplore() {
+        const grid = document.getElementById("exploreGrid");
+        if (!grid) return;
+        const q = getSearchQuery();
+        const items = state.posts.filter(function (p) { return matchesQuery(p, q); });
+
+        if (!items.length) {
+          grid.innerHTML = `<div class="muted" style="grid-column:1/-1; text-align:center; padding:18px;">कुछ नहीं मिला।</div>`;
+          return;
+        }
+
+        grid.innerHTML = items.map(function (item) {
+          if (item.mediaUrl && item.mediaType === "video") {
+            return `<div class="explore-tile" data-jump-post="${escapeHtml(item.id)}"><video src="${item.mediaUrl}" muted playsinline></video></div>`;
+          }
+          if (item.mediaUrl && item.mediaType === "image") {
+            return `<div class="explore-tile" data-jump-post="${escapeHtml(item.id)}"><img src="${item.mediaUrl}" alt="एक्सप्लोर" /></div>`;
+          }
+          return `
+            <div class="explore-tile" data-jump-post="${escapeHtml(item.id)}" style="padding:10px; display:flex; align-items:center; justify-content:center; text-align:center; background:linear-gradient(135deg,#eff6ff,#dbeafe); color:#1e3a8a; font-size:12px; font-weight:700;">
+              ${escapeHtml((item.caption || "पोस्ट").slice(0, 42))}
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderProfile() {
+        const p = state.profile;
+        const avatarEl = document.getElementById("profileAvatarChar");
+        const nameEl = document.getElementById("profileDisplayName");
+        const handleEl = document.getElementById("profileHandle");
+        const bioEl = document.getElementById("profileBioText");
+        const postsCountEl = document.getElementById("statPostsCount");
+        const savedCountEl = document.getElementById("statSavedCount");
+        const storiesCountEl = document.getElementById("statStoriesCount");
+        const titleEl = document.getElementById("profileGalleryTitle");
+        const countEl = document.getElementById("profileGalleryCount");
+        const gridEl = document.getElementById("profilePostsGrid");
+
+        const firstChar = (p.name || "ज़").trim().charAt(0) || "ज़";
+        if (avatarEl) avatarEl.textContent = firstChar;
+        if (nameEl) nameEl.textContent = p.name || "ज़ियाग्राम क्रिएटर";
+        if (handleEl) handleEl.textContent = p.handle || "@ziyagram.creator";
+        if (bioEl) bioEl.textContent = p.bio || "";
+
+        const savedPosts = state.posts.filter(function (item) { return item.saved; });
+        if (postsCountEl) postsCountEl.textContent = String(state.posts.length);
+        if (savedCountEl) savedCountEl.textContent = String(savedPosts.length);
+        if (storiesCountEl) storiesCountEl.textContent = String(state.stories.length);
+
+        const displayList = showOnlySavedInProfile ? savedPosts : state.posts;
+        if (titleEl) titleEl.textContent = showOnlySavedInProfile ? "सेव की गई पोस्ट्स" : "मेरी पोस्ट्स";
+        if (countEl) countEl.textContent = String(displayList.length);
+
+        if (gridEl) {
+          if (!displayList.length) {
+            gridEl.innerHTML = `<div class="muted" style="grid-column:1/-1; text-align:center; padding:16px;">यहाँ दिखाने के लिए कोई पोस्ट नहीं है।</div>`;
+          } else {
+            gridEl.innerHTML = displayList.map(function (item) {
+              if (item.mediaUrl && item.mediaType === "video") {
+                return `<div class="explore-tile" data-jump-post="${escapeHtml(item.id)}"><video src="${item.mediaUrl}" muted playsinline></video></div>`;
+              }
+              if (item.mediaUrl && item.mediaType === "image") {
+                return `<div class="explore-tile" data-jump-post="${escapeHtml(item.id)}"><img src="${item.mediaUrl}" alt="पोस्ट" /></div>`;
+              }
+              return `
+                <div class="explore-tile" data-jump-post="${escapeHtml(item.id)}" style="padding:8px; display:flex; align-items:center; justify-content:center; text-align:center; background:#f1f5f9; color:#334155; font-size:11.5px; font-weight:600;">
+                  ${escapeHtml((item.caption || "पोस्ट").slice(0, 36))}
+                </div>
+              `;
+            }).join("");
+          }
+        }
+      }
+
+      function renderAll() {
+        renderStories();
+        renderFeed();
+        renderReels();
+        renderExplore();
+        renderProfile();
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll(".tab-panel").forEach(function (panel) {
+          panel.classList.toggle("active", panel.id === tabId);
+        });
+        document.querySelectorAll(".nav-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updateDraftPreview() {
+        const previewBox = document.getElementById("mediaPreviewBox");
+        const statusText = document.getElementById("mediaStatusText");
+        const clearBtn = document.getElementById("clearDraftBtn");
+        const audioBadge = document.getElementById("selectedAudioBadge");
+
+        if (audioBadge) {
+          if (draftAudioName) {
+            audioBadge.style.display = "inline-flex";
+            audioBadge.className = "audio-pill";
+            audioBadge.textContent = "♪ " + draftAudioName;
+          } else {
+            audioBadge.style.display = "none";
+          }
+        }
+
+        if (!previewBox || !statusText || !clearBtn) return;
+
+        if (draftMedia.dataUrl && draftMedia.mediaType !== "none") {
+          previewBox.style.display = "block";
+          clearBtn.style.display = "inline-flex";
+          statusText.textContent = draftMedia.kind === "reel" ? "रील तैयार है" : "मीडिया तैयार है";
+          if (draftMedia.mediaType === "video") {
+            previewBox.innerHTML = `<video src="${draftMedia.dataUrl}" controls playsinline></video>`;
+          } else {
+            previewBox.innerHTML = `<img src="${draftMedia.dataUrl}" alt="प्रीव्यू" />`;
+          }
+        } else {
+          previewBox.style.display = "none";
+          previewBox.innerHTML = "";
+          clearBtn.style.display = "none";
+          statusText.textContent = "कोई मीडिया नहीं";
+        }
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(new Error("फाइल पढ़ने में त्रुटि")); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleGalleryFileSelected(file, forcedKind) {
+        if (!file) return;
+        const isVideo = file.type && file.type.startsWith("video/");
+        const isImage = file.type && file.type.startsWith("image/");
+        if (!isVideo && !isImage) {
+          showToast("कृपया फ़ोटो या वीडियो चुनें");
+          return;
+        }
+        try {
+          const dataUrl = await readFileAsDataUrl(file);
+          draftMedia = {
+            file: file,
+            dataUrl: dataUrl,
+            mediaType: isVideo ? "video" : "image",
+            kind: forcedKind || (isVideo ? "reel" : "post")
+          };
+          updateDraftPreview();
+          showToast(isVideo ? "वीडियो जोड़ा गया" : "फ़ोटो जोड़ी गई");
+        } catch (err) {
+          showToast("फ़ाइल लोड नहीं हो सकी");
+        }
+      }
+
+      async function publishNewPost() {
+        const captionInput = document.getElementById("captionInput");
+        const caption = captionInput ? captionInput.value.trim() : "";
+
+        if (!caption && draftMedia.mediaType === "none") {
+          showToast("पहले फ़ोटो/वीडियो चुनें या कैप्शन लिखें");
+          return;
+        }
+
+        const id = "post-" + Date.now();
+        const mediaKey = draftMedia.dataUrl ? ("media-" + id) : "";
+        if (mediaKey && draftMedia.dataUrl) {
+          await saveMediaToDb(mediaKey, draftMedia.dataUrl);
+        }
+
+        const authorName = state.profile.name || "ज़ियाग्राम क्रिएटर";
+        const newPost = {
+          id: id,
+          author: authorName,
+          avatarChar: authorName.charAt(0) || "ज़",
+          kind: draftMedia.kind || "post",
+          mediaType: draftMedia.mediaType,
+          mediaUrl: draftMedia.dataUrl || "",
+          mediaKey: mediaKey,
+          audioName: draftAudioName || "",
+          caption: caption,
+          likes: 0,
+          liked: false,
+          saved: false,
+          time: "अभी",
+          comments: []
+        };
+
+        state.posts.unshift(newPost);
+        persistState();
+
+        draftMedia = { file: null, dataUrl: "", mediaType: "none", kind: "post" };
+        draftAudioName = "";
+        if (captionInput) captionInput.value = "";
+        const gInp = document.getElementById("galleryFileInput");
+        const rInp = document.getElementById("reelFileInput");
+        if (gInp) gInp.value = "";
+        if (rInp) rInp.value = "";
+
+        updateDraftPreview();
+        renderAll();
+        showToast("आपकी पोस्ट शेयर हो गई! 🎉");
+      }
+
+      async function handleStoryPhotoSelected(file) {
+        if (!file) return;
+        try {
+          const dataUrl = await readFileAsDataUrl(file);
+          const id = "story-" + Date.now();
+          const mediaKey = "media-" + id;
+          await saveMediaToDb(mediaKey, dataUrl);
+
+          const userName = state.profile.name || "आप";
+          state.stories.unshift({
+            id: id,
+            user: userName,
+            avatarChar: userName.charAt(0) || "ज़",
+            mediaType: "image",
+            mediaUrl: dataUrl,
+            mediaKey: mediaKey,
+            caption: "नई स्टोरी ✨",
+            audioName: activeStoryAudioName || "",
+            seen: false,
+            time: "अभी"
+          });
+          persistState();
+          renderStories();
+          renderProfile();
+          showToast("स्टोरी जुड़ गई!");
+        } catch (err) {
+          showToast("स्टोरी अपलोड नहीं हो सकी");
+        }
+      }
+
+      function generateAiSuggestions() {
+        const outputBox = document.getElementById("aiOutputBox");
+        const captionInput = document.getElementById("captionInput");
+        if (!outputBox) return;
+
+        const baseTopic = (captionInput && captionInput.value.trim()) || "आज का खास पल";
+        const ideas = [
+          "🔥 हुक: रुकिए! " + baseTopic + " का यह अंदाज़ आपने पहले नहीं देखा होगा ✨ #ज़ियाग्राम #ट्रेंडिंग",
+          "💡 कैप्शन: हर दिन एक नई कहानी लेकर आता है — " + baseTopic + " ❤️ #रील्स #क्रिएटर #वाइब्स",
+          "🚀 वायरल हैशटैग्स: #Ziyagram #HindiReels #ExplorePage #CreativeIndia #DailyVibes"
+        ];
+
+        outputBox.innerHTML = ideas.map(function (text) {
+          return `
+            <div class="ai-suggestion">
+              <span>${escapeHtml(text)}</span>
+              <button type="button" class="btn btn-soft btn-sm" data-use-ai="${escapeHtml(text)}">लगाएं</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function bindEvents() {
+        // Bottom Nav Tabs
+        document.querySelectorAll(".nav-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const tab = btn.getAttribute("data-tab");
+            if (tab) switchTab(tab);
+          });
+        });
+
+        // Search & Clear
+        const searchInput = document.getElementById("searchInput");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        if (searchInput) {
+          searchInput.addEventListener("input", renderAll);
+        }
+        if (clearSearchBtn) {
+          clearSearchBtn.addEventListener("click", function () {
+            if (searchInput) searchInput.value = "";
+            renderAll();
+            showToast("खोज साफ़ की गई");
+          });
+        }
+
+        // Story Photo & Audio
+        const storyPhotoBtn = document.getElementById("storyPhotoBtn");
+        const storyPhotoInput = document.getElementById("storyPhotoInput");
+        const storyAudioBtn = document.getElementById("storyAudioBtn");
+        const storyAudioInput = document.getElementById("storyAudioInput");
+        const storyAudioLabel = document.getElementById("storyAudioLabel");
+
+        if (storyPhotoBtn && storyPhotoInput) {
+          storyPhotoBtn.addEventListener("click", function () {
+            storyPhotoInput.click();
+          });
+          storyPhotoInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            handleStoryPhotoSelected(file);
+            e.target.value = "";
+          });
+        }
+
+        if (storyAudioBtn && storyAudioInput) {
+          storyAudioBtn.addEventListener("click", function () {
+            storyAudioInput.click();
+          });
+          storyAudioInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (file) {
+              activeStoryAudioName = file.name.replace(/\.[^/.]+$/, "");
+              draftAudioName = activeStoryAudioName;
+              if (storyAudioLabel) {
+                storyAudioLabel.textContent = "चुना गया गाना: ♪ " + activeStoryAudioName;
+              }
+              updateDraftPreview();
+              showToast("गाना चुना गया: " + activeStoryAudioName);
+            }
+          });
+        }
+
+        // Gallery & Reel Pickers
+        const galleryPickBtn = document.getElementById("galleryPickBtn");
+        const galleryFileInput = document.getElementById("galleryFileInput");
+        const reelPickBtn = document.getElementById("reelPickBtn");
+        const reelFileInput = document.getElementById("reelFileInput");
+        const clearDraftBtn = document.getElementById("clearDraftBtn");
+        const publishPostBtn = document.getElementById("publishPostBtn");
+
+        if (galleryPickBtn && galleryFileInput) {
+          galleryPickBtn.addEventListener("click", function () {
+            galleryFileInput.click();
+          });
+          galleryFileInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            handleGalleryFileSelected(file, null);
+          });
+        }
+
+        if (reelPickBtn && reelFileInput) {
+          reelPickBtn.addEventListener("click", function () {
+            reelFileInput.click();
+          });
+          reelFileInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            handleGalleryFileSelected(file, "reel");
+          });
+        }
+
+        if (clearDraftBtn) {
+          clearDraftBtn.addEventListener("click", function () {
+            draftMedia = { file: null, dataUrl: "", mediaType: "none", kind: "post" };
+            draftAudioName = "";
+            updateDraftPreview();
+            showToast("मीडिया हटाया गया");
+          });
+        }
+
+        if (publishPostBtn) {
+          publishPostBtn.addEventListener("click", publishNewPost);
+        }
+
+        // Quick Add Reel in Reels Tab
+        const quickAddReelBtn = document.getElementById("quickAddReelBtn");
+        if (quickAddReelBtn && reelFileInput) {
+          quickAddReelBtn.addEventListener("click", function () {
+            switchTab("tab-home");
+            reelFileInput.click();
+          });
+        }
+
+        // AI Assistant
+        const aiIdeaBtn = document.getElementById("aiIdeaBtn");
+        const aiOutputBox = document.getElementById("aiOutputBox");
+        if (aiIdeaBtn) {
+          aiIdeaBtn.addEventListener("click", generateAiSuggestions);
+        }
+        if (aiOutputBox) {
+          aiOutputBox.addEventListener("click", function (e) {
+            const btn = e.target.closest("[data-use-ai]");
+            if (!btn) return;
+            const captionInput = document.getElementById("captionInput");
+            if (captionInput) {
+              captionInput.value = btn.getAttribute("data-use-ai") || "";
+              showToast("AI कैप्शन बॉक्स में जुड़ गया");
+            }
+          });
+        }
+
+        // Post Actions (Delegated)
+        document.body.addEventListener("click", function (e) {
+          const actionBtn = e.target.closest("[data-action]");
+          if (actionBtn) {
+            const action = actionBtn.getAttribute("data-action");
+            const id = actionBtn.getAttribute("data-id");
+            const post = state.posts.find(function (p) { return p.id === id; });
+            if (!post) return;
+
+            if (action === "like") {
+              post.liked = !post.liked;
+              post.likes = Math.max(0, (Number(post.likes) || 0) + (post.liked ? 1 : -1));
+              persistState();
+              renderAll();
+            } else if (action === "save") {
+              post.saved = !post.saved;
+              persistState();
+              renderAll();
+              showToast(post.saved ? "पोस्ट सेव की गई" : "सेव से हटाया गया");
+            } else if (action === "delete") {
+              state.posts = state.posts.filter(function (p) { return p.id !== id; });
+              persistState();
+              renderAll();
+              showToast("पोस्ट हटाई गई");
+            } else if (action === "focus-comment") {
+              const card = document.querySelector(`[data-post-id="${id}"] .comment-input`);
+              if (card) card.focus();
+            } else if (action === "share") {
+              const shareText = (post.author || "ज़ियाग्राम") + ": " + (post.caption || "");
+              if (navigator.share) {
+                navigator.share({ title: "ज़ियाग्राम", text: shareText }).catch(function () {});
+              } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareText).then(function () {
+                  showToast("पोस्ट लिंक/टेक्स्ट कॉपी हो गया");
+                });
+              } else {
+                showToast("शेयर के लिए तैयार");
+              }
+            }
+            return;
+          }
+
+          const jumpTile = e.target.closest("[data-jump-post]");
+          if (jumpTile) {
+            switchTab("tab-home");
+            showToast("होम फीड पर दिखाया जा रहा है");
+          }
+        });
+
+        // Comment Submit
+        document.body.addEventListener("submit", function (e) {
+          const form = e.target.closest("[data-comment-form]");
+          if (!form) return;
+          e.preventDefault();
+          const postId = form.getAttribute("data-comment-form");
+          const input = form.querySelector(".comment-input");
           const text = input ? input.value.trim() : "";
           if (!text) return;
-          post.comments = [...(post.comments || []), text];
-          logActivity(`कमेंट जोड़ा गया: "${text}"`);
-          saveState();
-          renderApp(appState);
-        }
-      });
-    });
-  }
 
-  function renderReelsAndExplore(filteredPosts) {
-    const videoPosts = filteredPosts.filter((p) => p.mediaType === "video");
-    const reelsInfo = document.getElementById("reelsInfo");
-    if (reelsInfo) {
-      reelsInfo.textContent = videoPosts.length
-        ? `${videoPosts.length} वीडियो रील उपलब्ध`
-        : "अभी कोई वीडियो रील नहीं है—गैलरी से वीडियो जोड़ें।";
-    }
-    renderPostsInto("reelsContainer", videoPosts);
-    renderPostsInto("exploreContainer", [...filteredPosts].reverse());
-  }
-
-  function renderProfile() {
-    const nameEl = document.getElementById("profileName");
-    const statsEl = document.getElementById("profileStats");
-    const actEl = document.getElementById("activityContainer");
-    if (nameEl) nameEl.textContent = appState.userName || "ज़िया यूज़र";
-    if (statsEl) {
-      statsEl.textContent = `${appState.posts.length} पोस्ट • ${appState.following.length} फ़ॉलोइंग`;
-    }
-    if (actEl) {
-      actEl.innerHTML = (appState.activities || [])
-        .map((a) => `<div style="margin-bottom:4px;">• ${escapeHtml(a)}</div>`)
-        .join("");
-    }
-  }
-
-  function renderTabs() {
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.tab === appState.activeTab);
-    });
-    document.querySelectorAll(".tab-panel").forEach((panel) => {
-      panel.classList.toggle("active", panel.id === `tab-${appState.activeTab}`);
-    });
-  }
-
-  function renderApp(nextState) {
-    if (nextState && typeof nextState === "object") {
-      appState = { ...appState, ...nextState };
-    }
-    const q = (appState.searchQuery || "").trim().toLowerCase();
-    const filtered = q
-      ? appState.posts.filter((p) =>
-          [p.author, p.title, p.caption, p.music, p.badge]
-            .filter(Boolean)
-            .some((field) => String(field).toLowerCase().includes(q))
-        )
-      : appState.posts;
-
-    renderStories();
-    renderPostsInto("feedContainer", filtered);
-    renderReelsAndExplore(filtered);
-    renderProfile();
-    renderTabs();
-  }
-
-  window.ZiyaApp = {
-    getState: () => appState,
-    setState: (partialOrFull) => {
-      if (typeof partialOrFull === "function") {
-        appState = partialOrFull(appState) || appState;
-      } else if (partialOrFull && typeof partialOrFull === "object") {
-        appState = { ...appState, ...partialOrFull };
-      }
-      saveState(appState);
-      renderApp(appState);
-    },
-    renderApp
-  };
-  window.renderApp = renderApp;
-
-  window.addEventListener("DOMContentLoaded", () => {
-    const searchInput = document.getElementById("searchInput");
-    const clearSearchBtn = document.getElementById("clearSearchBtn");
-    const storyMusicBtn = document.getElementById("storyMusicBtn");
-    const addStoryMediaBtn = document.getElementById("addStoryMediaBtn");
-    const galleryPickerBtn = document.getElementById("galleryPickerBtn");
-    const aiIdeaBtn = document.getElementById("aiIdeaBtn");
-    const aiOutput = document.getElementById("aiOutput");
-
-    if (searchInput) {
-      searchInput.value = appState.searchQuery || "";
-      searchInput.addEventListener("input", (e) => {
-        appState.searchQuery = e.target.value;
-        saveState();
-        renderApp(appState);
-      });
-    }
-
-    if (clearSearchBtn) {
-      clearSearchBtn.addEventListener("click", () => {
-        appState.searchQuery = "";
-        if (searchInput) searchInput.value = "";
-        saveState();
-        renderApp(appState);
-      });
-    }
-
-    if (storyMusicBtn) {
-      storyMusicBtn.addEventListener("click", cycleMyStoryMusic);
-    }
-
-    if (addStoryMediaBtn) {
-      addStoryMediaBtn.addEventListener("click", () => {
-        window.__ziyaTargetMode = "story";
-        if (typeof window.openZiyaGalleryPicker === "function") {
-          window.openZiyaGalleryPicker();
-        }
-      });
-    }
-
-    if (galleryPickerBtn) {
-      galleryPickerBtn.addEventListener("click", () => {
-        window.__ziyaTargetMode = "post";
-        if (typeof window.openZiyaGalleryPicker === "function") {
-          window.openZiyaGalleryPicker();
-        }
-      });
-    }
-
-    if (aiIdeaBtn && aiOutput) {
-      let ideaIdx = 0;
-      const ideas = [
-        "हुक: \"आज मैंने कुछ नया बनाया—आखिरी तक देखें!\"\nकैप्शन: हर दिन एक नया कदम। ज़ियाग्राम पर अपनी कहानी साझा करें।\nहैशटैग: #ज़ियाग्राम #क्रिएटर #नयादिन",
-        "हुक: \"सिर्फ़ 5 सेकंड में देखें आज की खास झलक!\"\nकैप्शन: सादगी में ही असली मज़ा है। आपका क्या विचार है?\nहैशटैग: #स्टोरी #वीडियो #ओरिजिनल"
-      ];
-      aiIdeaBtn.addEventListener("click", () => {
-        aiOutput.textContent = ideas[ideaIdx % ideas.length];
-        ideaIdx += 1;
-      });
-    }
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        appState.activeTab = btn.dataset.tab || "home";
-        saveState();
-        renderTabs();
-      });
-    });
-
-    renderApp(appState);
-  });
-})();
-(appState.searchQuery || "").trim().toLowerCase();
-    const filtered = q
-      ? appState.posts.filter((p) =>
-          [p.author, p.title, p.caption, p.music, p.badge]
-            .filter(Boolean)
-            .some((field) => String(field).toLowerCase().includes(q))
-        )
-      : appState.posts;
-
-    renderStories();
-    renderPostsInto("feedContainer", filtered);
-    renderReelsAndExplore(filtered);
-    renderProfile();
-    renderTabs();
-  }
-
-  window.ZiyaApp = {
-    getState: () => appState,
-    setState: (partialOrFull) => {
-      if (typeof partialOrFull === "function") {
-        appState = partialOrFull(appState) || appState;
-      } else if (partialOrFull && typeof partialOrFull === "object") {
-        appState = { ...appState, ...partialOrFull };
-      }
-      saveState(appState);
-      renderApp(appState);
-    },
-    renderApp
-  };
-  window.renderApp = renderApp;
-
-  window.addEventListener("DOMContentLoaded", () => {
-    const searchInput = document.getElementById("searchInput");
-    const clearSearchBtn = document.getElementById("clearSearchBtn");
-    const storyMusicBtn = document.getElementById("storyMusicBtn");
-    const addStoryMediaBtn = document.getElementById("addStoryMediaBtn");
-    const galleryPickerBtn = document.getElementById("galleryPickerBtn");
-    const aiIdeaBtn = document.getElementById("aiIdeaBtn");
-    const aiOutput = document.getElementById("aiOutput");
-
-    if (searchInput) {
-      searchInput.value = appState.searchQuery || "";
-      searchInput.addEventListener("input", (e) => {
-        appState.searchQuery = e.target.value;
-        saveState();
-        renderApp(appState);
-      });
-    }
-
-    if (clearSearchBtn) {
-      clearSearchBtn.addEventListener("click", () => {
-        appState.searchQuery = "";
-        if (searchInput) searchInput.value = "";
-        saveState();
-        renderApp(appState);
-      });
-    }
-
-    if (storyMusicBtn) {
-      storyMusicBtn.addEventListener("click", cycleMyStoryMusic);
-    }
-
-    if (addStoryMediaBtn) {
-      addStoryMediaBtn.addEventListener("click", () => {
-        window.__ziyaTargetMode = "story";
-        if (typeof window.openZiyaGalleryPicker === "function") {
-          window.openZiyaGalleryPicker();
-        }
-      });
-    }
-
-    if (galleryPickerBtn) {
-      galleryPickerBtn.addEventListener("click", () => {
-        window.__ziyaTargetMode = "post";
-        if (typeof window.openZiyaGalleryPicker === "function") {
-          window.openZiyaGalleryPicker();
-        }
-      });
-    }
-
-    if (aiIdeaBtn && aiOutput) {
-      let ideaIdx = 0;
-      const ideas = [
-        "हुक: \"आज मैंने कुछ नया बनाया—आखिरी तक देखें!\"\nकैप्शन: हर दिन एक नया कदम। ज़ियाग्राम पर अपनी कहानी साझा करें।\nहैशटैग: #ज़ियाग्राम #क्रिएटर #नयादिन",
-        "हुक: \"सिर्फ़ 5 सेकंड में देखें आज की खास झलक!\"\nकैप्शन: सादगी में ही असली मज़ा है। आपका क्या विचार है?\nहैशटैग: #स्टोरी #वीडियो #ओरिजिनल"
-      ];
-      aiIdeaBtn.addEventListener("click", () => {
-        aiOutput.textContent = ideas[ideaIdx % ideas.length];
-        ideaIdx += 1;
-      });
-    }
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        appState.activeTab = btn.dataset.tab || "home";
-        saveState();
-        renderTabs();
-      });
-    });
-
-    renderApp(appState);
-  });
-})();
-(() => {
-  const DB_NAME = "ZiyaMediaDB";
-  const DB_VERSION = 1;
-  const STORE_NAME = "mediaFiles";
-  const STORAGE_KEY = "ziyamangram_unified_state_v1";
-
-  let activeObjectUrls = [];
-
-  function revokeOldObjectUrls() {
-    for (const url of activeObjectUrls) {
-      try {
-        URL.revokeObjectURL(url);
-      } catch {}
-    }
-    activeObjectUrls = [];
-  }
-
-  function openMediaDB() {
-    return new Promise((resolve, reject) => {
-      if (!("indexedDB" in window)) {
-        reject(new Error("IndexedDB उपलब्ध नहीं है"));
-        return;
-      }
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME, { keyPath: "id" });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error || new Error("DB नहीं खुल सका"));
-    });
-  }
-
-  async function saveMediaToDB(id, file) {
-    const db = await openMediaDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      const store = tx.objectStore(STORE_NAME);
-      store.put({
-        id,
-        blob: file,
-        type: file.type || "application/octet-stream",
-        name: file.name || "media",
-        savedAt: Date.now()
-      });
-      tx.oncomplete = () => resolve(id);
-      tx.onerror = () => reject(tx.error || new Error("मीडिया सेव नहीं हो सका"));
-    });
-  }
-
-  async function getMediaFromDB(id) {
-    if (!id) return null;
-    const db = await openMediaDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.get(id);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => reject(req.error || new Error("मीडिया नहीं मिल सका"));
-    });
-  }
-
-  function ensureGalleryInput() {
-    let input = document.querySelector('input[type="file"][data-ziya-gallery="1"]');
-    if (!input) {
-      input = document.createElement("input");
-      input.type = "file";
-      input.accept = "image/*,video/*";
-      input.dataset.ziyaGallery = "1";
-      input.style.display = "none";
-      document.body.appendChild(input);
-
-      input.addEventListener("change", async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (file) {
-          await addGalleryMediaToFeed(file);
-        }
-        e.target.value = "";
-      });
-    }
-    return input;
-  }
-
-  window.openZiyaGalleryPicker = () => {
-    const input = ensureGalleryInput();
-    input.click();
-  };
-
-  window.addGalleryMediaToFeed = async function addGalleryMediaToFeed(file) {
-    if (!file || !window.ZiyaApp) return;
-    const isVideo = (file.type || "").startsWith("video/");
-    const mediaType = isVideo ? "video" : "image";
-    const mediaKey = `media-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-
-    try {
-      await saveMediaToDB(mediaKey, file);
-    } catch {}
-
-    const objectUrl = URL.createObjectURL(file);
-    activeObjectUrls.push(objectUrl);
-
-    const captionInput = document.getElementById("captionInput");
-    const customCaption = captionInput ? captionInput.value.trim() : "";
-
-    if (window.__ziyaTargetMode === "story") {
-      window.__ziyaTargetMode = "post";
-      window.ZiyaApp.setState((prev) => {
-        const nextStories = [...(prev.stories || [])];
-        if (nextStories[0]) {
-          nextStories[0] = {
-            ...nextStories[0],
-            mediaKey,
-            mediaUrl: objectUrl,
-            mediaType,
-            music: nextStories[0].music || "सनराइज पल्स"
-          };
-        }
-        return {
-          ...prev,
-          stories: nextStories,
-          activities: [`स्टोरी मीडिया जोड़ा गया: ${file.name}`, ...(prev.activities || [])].slice(0, 20)
-        };
-      });
-      return;
-    }
-
-    const newPost = {
-      id: `post-${Date.now()}`,
-      author: (window.ZiyaApp.getState().userName) || "ज़िया यूज़र",
-      badge: isVideo ? "गैलरी वीडियो" : "गैलरी फ़ोटो",
-      title: file.name || (isVideo ? "नया वीडियो" : "नई फ़ोटो"),
-      caption: customCaption || (isVideo ? "गैलरी से जोड़ा गया वीडियो।" : "गैलरी से जोड़ी गई फ़ोटो।"),
-      mediaKey,
-      mediaUrl: objectUrl,
-      mediaType,
-      music: "क्रिएटर वाइब",
-      likes: 0,
-      likedByMe: false,
-      comments: []
-    };
-
-    if (captionInput) captionInput.value = "";
-
-    window.ZiyaApp.setState((prev) => ({
-      ...prev,
-      posts: [newPost, ...(prev.posts || [])],
-      activities: [`गैलरी मीडिया पोस्ट किया गया: ${file.name}`, ...(prev.activities || [])].slice(0, 20)
-    }));
-  };
-
-  window.hydrateStoredMedia = async function hydrateStoredMedia() {
-    if (!window.ZiyaApp) return;
-    revokeOldObjectUrls();
-    const state = window.ZiyaApp.getState();
-    let changed = false;
-
-    const nextPosts = [...(state.posts || [])];
-    for (let i = 0; i < nextPosts.length; i++) {
-      const p = nextPosts[i];
-      if (!p) continue;
-      if (typeof p.mediaUrl === "string" && p.mediaUrl.startsWith("blob:")) {
-        p.mediaUrl = "";
-        changed = true;
-      }
-      if (p.mediaKey) {
-        try {
-          const rec = await getMediaFromDB(p.mediaKey);
-          if (rec && rec.blob) {
-            const url = URL.createObjectURL(rec.blob);
-            activeObjectUrls.push(url);
-            if (p.mediaUrl !== url) {
-              nextPosts[i] = { ...p, mediaUrl: url, mediaType: p.mediaType || ((rec.type || "").startsWith("video/") ? "video" : "image") };
-              changed = true;
-            }
+          const post = state.posts.find(function (p) { return p.id === postId; });
+          if (post) {
+            post.comments = post.comments || [];
+            post.comments.push({
+              user: state.profile.name || "आप",
+              text: text
+            });
+            persistState();
+            renderAll();
+            showToast("कमेंट जोड़ा गया");
           }
-        } catch {}
-      }
-    }
+        });
 
-    const nextStories = [...(state.stories || [])];
-    for (let i = 0; i < nextStories.length; i++) {
-      const s = nextStories[i];
-      if (!s) continue;
-      if (typeof s.mediaUrl === "string" && s.mediaUrl.startsWith("blob:")) {
-        s.mediaUrl = "";
-        changed = true;
-      }
-      if (s.mediaKey) {
-        try {
-          const rec = await getMediaFromDB(s.mediaKey);
-          if (rec && rec.blob) {
-            const url = URL.createObjectURL(rec.blob);
-            activeObjectUrls.push(url);
-            if (s.mediaUrl !== url) {
-              nextStories[i] = { ...s, mediaUrl: url };
-              changed = true;
-            }
-          }
-        } catch {}
-      }
-    }
-
-    if (changed) {
-      window.ZiyaApp.setState((prev) => ({
-        ...prev,
-        posts: nextPosts,
-        stories: nextStories
-      }));
-    } else if (typeof window.renderApp === "function") {
-      window.renderApp(window.ZiyaApp.getState());
-    }
-  };
-
-  window.addEventListener("DOMContentLoaded", async () => {
-    ensureGalleryInput();
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        let cleaned = false;
-        if (Array.isArray(parsed.posts)) {
-          for (const p of parsed.posts) {
-            if (p && typeof p.mediaUrl === "string" && p.mediaUrl.startsWith("blob:")) {
-              p.mediaUrl = "";
-              cleaned = true;
-            }
-          }
+        // Story Modal Close
+        const closeStoryModalBtn = document.getElementById("closeStoryModalBtn");
+        const storyModal = document.getElementById("storyModal");
+        if (closeStoryModalBtn) {
+          closeStoryModalBtn.addEventListener("click", closeStoryModal);
         }
-        if (cleaned) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        if (storyModal) {
+          storyModal.addEventListener("click", function (e) {
+            if (e.target === storyModal) closeStoryModal();
+          });
+        }
+
+        // Profile Actions
+        const toggleEditProfileBtn = document.getElementById("toggleEditProfileBtn");
+        const editProfileForm = document.getElementById("editProfileForm");
+        const saveProfileBtn = document.getElementById("saveProfileBtn");
+        const showSavedBtn = document.getElementById("showSavedBtn");
+        const resetDemoBtn = document.getElementById("resetDemoBtn");
+
+        if (toggleEditProfileBtn && editProfileForm) {
+          toggleEditProfileBtn.addEventListener("click", function () {
+            const isOpen = editProfileForm.style.display === "block";
+            editProfileForm.style.display = isOpen ? "none" : "block";
+            const nameInp = document.getElementById("editNameInput");
+            const bioInp = document.getElementById("editBioInput");
+            if (nameInp) nameInp.value = state.profile.name || "";
+            if (bioInp) bioInp.value = state.profile.bio || "";
+          });
+        }
+
+        if (saveProfileBtn) {
+          saveProfileBtn.addEventListener("click", function () {
+            const nameInp = document.getElementById("editNameInput");
+            const bioInp = document.getElementById("editBioInput");
+            if (nameInp && nameInp.value.trim()) {
+              state.profile.name = nameInp.value.trim();
+            }
+            if (bioInp) {
+              state.profile.bio = bioInp.value.trim();
+            
+            persistState();
+            renderAll();
+            if (editProfileForm) editProfileForm.style.display = "none";
+            showToast("प्रोफ़ाइल अपडेट हो गई");
+          });
+        }
+
+        if (showSavedBtn) {
+          showSavedBtn.addEventListener("click", function () {
+            showOnlySavedInProfile = !showOnlySavedInProfile;
+            showSavedBtn.textContent = showOnlySavedInProfile ? "सभी पोस्ट देखें" : "सेव पोस्ट देखें";
+            renderProfile();
+          });
+        }
+
+        if (resetDemoBtn) {
+          resetDemoBtn.addEventListener("click", async function () {
+            localStorage.removeItem(STORAGE_KEY);
+            await clearMediaDb();
+            state = cloneDefaultState();
+            showOnlySavedInProfile = false;
+            renderAll();
+            showToast("डेमो डेटा रीसेट हो गया");
+          });
         }
       }
-    } catch {}
-    await window.hydrateStoredMedia();
-  });
-})();
-</script>
+
+      // Initialize App Safely
+      async function initApp() {
+        bindEvents();
+        renderAll();
+        await window.hydrateStoredMedia();
+        const badge = document.getElementById("statusBadge");
+        if (badge) badge.textContent = "तैयार";
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
 </body>
 </html>
