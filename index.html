@@ -951,6 +951,40 @@ window.zmPromptStoryMusic = function (storyId) {
     prevStoryHandler(storyId);
   }
 };
+window.zmOpenGalleryVideo = function () {
+  const inp = document.getElementById("zmGalleryVideoInput");
+  if (inp) {
+    inp.value = "";
+    inp.click();
+  }
+};
+
+document.addEventListener("change", function (e) {
+  if (!e.target || e.target.id !== "zmGalleryVideoInput") return;
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const vidUrl = URL.createObjectURL(file);
+  const storageKey = "ziyamangram_unified_state_v1";
+  try {
+    const raw = localStorage.getItem(storageKey);
+    const st = raw ? JSON.parse(raw) : null;
+    if (st && Array.isArray(st.posts)) {
+      st.posts.unshift({
+        id: "vid_" + Date.now(),
+        author: "ज़िया यूज़र",
+        badge: "गैलरी वीडियो",
+        title: file.name || "गैलरी वीडियो",
+        body: "गैलरी से जोड़ा गया वीडियो",
+        mediaType: "video",
+        mediaSrc: vidUrl,
+        likes: 0,
+        comments: []
+      });
+      localStorage.setItem(storageKey, JSON.stringify(st));
+      location.reload();
+    }
+  } catch (err) {}
+});
 
   </script>
 </body>
