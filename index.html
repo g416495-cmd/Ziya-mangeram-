@@ -1013,6 +1013,122 @@ document.addEventListener("change", function (e) {
     }
   } catch (err) {}
 });
+// --- स्थायी मीडिया (IndexedDB) हेल्पर ---
+const ZiyaMediaDB = (() => {
+  const DB_NAME = "ziyamangram_media_db_v1";
+  const STORE_NAME = "media_files";
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveBlob(mediaId, blob) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(blob, mediaId);
+      tx.oncomplete = () => resolve(mediaId);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function getBlob(mediaId) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).get(mediaId);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  return { saveBlob, getBlob };
+})();
+
+// --- गैलरी से फ़ोटो या वीडियो स्थायी रूप से जोड़ने का फंक्शन ---
+async function addGalleryMediaToFeed(file) {
+  if (!file) return;
+
+  const storageKey = "ziyamangram_unified_state_v1";
+  const isVideo = file.type.startsWith("video/");
+  const mediaId = (isVideo ? "vid_" : "img_") + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+
+  try {
+    // 1. असली फ़ाइल को IndexedDB में स्थायी रूप से सेव करें
+    await ZiyaMediaDB.saveBlob(mediaId, file);
+
+    // 2. localStorage में सिर्फ mediaId सेव करें (अस्थायी blob URL नहीं)
+    const raw = localStorage.getItem(storageKey);
+    const st = raw ? JSON.parse(raw) : { posts: [] };
+    if (!Array.isArray(st.posts)) st.posts = [];
+
+    st.posts.unshift({
+      id: "post_" + Date.now(),
+      author: "ज़िया यूज़र",
+      badge: isVideo ? "गैलरी वीडियो" : "गैलरी फ़ोटो",
+      title: file.name || (isVideo ? "गैलरी वीडियो" : "गैलरी फ़ोटो"),
+      body: isVideo ? "गैलरी से जोड़ा गया वीडियो" : "गैलरी से जोड़ी गई फ़ोटो",
+      mediaType: isVideo ? "video" : "image",
+      mediaId: mediaId,
+      mediasSrc: "", // रीलोड के बाद hydrateStoredMedia() से भरा जाएगा
+      likes: 0,
+      comments: []
+    });
+
+    localStorage.setItem(storageKey, JSON.stringify(st));
+
+    // 3. रीलोड करें ताकि नया सेव किया हुआ मीडिया सीधे लोड हो
+    location.reload();
+  } catch (err) {
+    console.error("मीडिया सेव करने में त्रुटि:", err);
+  }
+}
+
+// --- पेज लोड होने पर सेव्ड मीडिया के लिए ताज़ा URL बनाना ---
+async function hydrateStoredMedia() {
+  const storageKey = "ziyamangram_unified_state_v1";
+  const raw = localStorage.getItem(storageKey);
+  if (!raw) return;
+
+  let st;
+  try {
+    st = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  if (!st || !Array.isArray(st.posts)) return;
+
+  let changed = false;
+  for (const post of st.posts) {
+    if (post.mediaId) {
+      const blob = await ZiyaMediaDB.getBlob(post.mediaId);
+      if (blob) {
+        post.mediasSrc = URL.createObjectURL(blob);
+        changed = true;
+      }
+    }
+  }
+
+  // यदि रेंडर फंक्शन मौजूद हो तो उसे कॉल करें ताकि ताज़ा URL दिख जाए
+  if (changed && typeof renderApp === "function") {
+    renderApp(st);
+  }
+}
+
+// पेज खुलते ही/रीलोड होते ही मीडिया रिस्टोर करें
+window.addEventListener("DOMContentLoaded", () => {
+  hydrateStoredMedia();
+});
 
   </script>
 </body>
