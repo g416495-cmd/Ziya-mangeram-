@@ -678,7 +678,109 @@
     if (nextState && typeof nextState === "object") {
       appState = { ...appState, ...nextState };
     }
-    const q = (app
+    const q = (appState.searchQuery || "").trim().toLowerCase();
+    const filtered = q
+      ? appState.posts.filter((p) =>
+          [p.author, p.title, p.caption, p.music, p.badge]
+            .filter(Boolean)
+            .some((field) => String(field).toLowerCase().includes(q))
+        )
+      : appState.posts;
+
+    renderStories();
+    renderPostsInto("feedContainer", filtered);
+    renderReelsAndExplore(filtered);
+    renderProfile();
+    renderTabs();
+  }
+
+  window.ZiyaApp = {
+    getState: () => appState,
+    setState: (partialOrFull) => {
+      if (typeof partialOrFull === "function") {
+        appState = partialOrFull(appState) || appState;
+      } else if (partialOrFull && typeof partialOrFull === "object") {
+        appState = { ...appState, ...partialOrFull };
+      }
+      saveState(appState);
+      renderApp(appState);
+    },
+    renderApp
+  };
+  window.renderApp = renderApp;
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const storyMusicBtn = document.getElementById("storyMusicBtn");
+    const addStoryMediaBtn = document.getElementById("addStoryMediaBtn");
+    const galleryPickerBtn = document.getElementById("galleryPickerBtn");
+    const aiIdeaBtn = document.getElementById("aiIdeaBtn");
+    const aiOutput = document.getElementById("aiOutput");
+
+    if (searchInput) {
+      searchInput.value = appState.searchQuery || "";
+      searchInput.addEventListener("input", (e) => {
+        appState.searchQuery = e.target.value;
+        saveState();
+        renderApp(appState);
+      });
+    }
+
+    if (clearSearchBtn) {
+      clearSearchBtn.addEventListener("click", () => {
+        appState.searchQuery = "";
+        if (searchInput) searchInput.value = "";
+        saveState();
+        renderApp(appState);
+      });
+    }
+
+    if (storyMusicBtn) {
+      storyMusicBtn.addEventListener("click", cycleMyStoryMusic);
+    }
+
+    if (addStoryMediaBtn) {
+      addStoryMediaBtn.addEventListener("click", () => {
+        window.__ziyaTargetMode = "story";
+        if (typeof window.openZiyaGalleryPicker === "function") {
+          window.openZiyaGalleryPicker();
+        }
+      });
+    }
+
+    if (galleryPickerBtn) {
+      galleryPickerBtn.addEventListener("click", () => {
+        window.__ziyaTargetMode = "post";
+        if (typeof window.openZiyaGalleryPicker === "function") {
+          window.openZiyaGalleryPicker();
+        }
+      });
+    }
+
+    if (aiIdeaBtn && aiOutput) {
+      let ideaIdx = 0;
+      const ideas = [
+        "हुक: \"आज मैंने कुछ नया बनाया—आखिरी तक देखें!\"\nकैप्शन: हर दिन एक नया कदम। ज़ियाग्राम पर अपनी कहानी साझा करें।\nहैशटैग: #ज़ियाग्राम #क्रिएटर #नयादिन",
+        "हुक: \"सिर्फ़ 5 सेकंड में देखें आज की खास झलक!\"\nकैप्शन: सादगी में ही असली मज़ा है। आपका क्या विचार है?\nहैशटैग: #स्टोरी #वीडियो #ओरिजिनल"
+      ];
+      aiIdeaBtn.addEventListener("click", () => {
+        aiOutput.textContent = ideas[ideaIdx % ideas.length];
+        ideaIdx += 1;
+      });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.activeTab = btn.dataset.tab || "home";
+        saveState();
+        renderTabs();
+      });
+    });
+
+    renderApp(appState);
+  });
+})();
 (appState.searchQuery || "").trim().toLowerCase();
     const filtered = q
       ? appState.posts.filter((p) =>
@@ -782,3 +884,244 @@
     renderApp(appState);
   });
 })();
+(() => {
+  const DB_NAME = "ZiyaMediaDB";
+  const DB_VERSION = 1;
+  const STORE_NAME = "mediaFiles";
+  const STORAGE_KEY = "ziyamangram_unified_state_v1";
+
+  let activeObjectUrls = [];
+
+  function revokeOldObjectUrls() {
+    for (const url of activeObjectUrls) {
+      try {
+        URL.revokeObjectURL(url);
+      } catch {}
+    }
+    activeObjectUrls = [];
+  }
+
+  function openMediaDB() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) {
+        reject(new Error("IndexedDB उपलब्ध नहीं है"));
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("DB नहीं खुल सका"));
+    });
+  }
+
+  async function saveMediaToDB(id, file) {
+    const db = await openMediaDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
+      store.put({
+        id,
+        blob: file,
+        type: file.type || "application/octet-stream",
+        name: file.name || "media",
+        savedAt: Date.now()
+      });
+      tx.oncomplete = () => resolve(id);
+      tx.onerror = () => reject(tx.error || new Error("मीडिया सेव नहीं हो सका"));
+    });
+  }
+
+  async function getMediaFromDB(id) {
+    if (!id) return null;
+    const db = await openMediaDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error || new Error("मीडिया नहीं मिल सका"));
+    });
+  }
+
+  function ensureGalleryInput() {
+    let input = document.querySelector('input[type="file"][data-ziya-gallery="1"]');
+    if (!input) {
+      input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*,video/*";
+      input.dataset.ziyaGallery = "1";
+      input.style.display = "none";
+      document.body.appendChild(input);
+
+      input.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          await addGalleryMediaToFeed(file);
+        }
+        e.target.value = "";
+      });
+    }
+    return input;
+  }
+
+  window.openZiyaGalleryPicker = () => {
+    const input = ensureGalleryInput();
+    input.click();
+  };
+
+  window.addGalleryMediaToFeed = async function addGalleryMediaToFeed(file) {
+    if (!file || !window.ZiyaApp) return;
+    const isVideo = (file.type || "").startsWith("video/");
+    const mediaType = isVideo ? "video" : "image";
+    const mediaKey = `media-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+    try {
+      await saveMediaToDB(mediaKey, file);
+    } catch {}
+
+    const objectUrl = URL.createObjectURL(file);
+    activeObjectUrls.push(objectUrl);
+
+    const captionInput = document.getElementById("captionInput");
+    const customCaption = captionInput ? captionInput.value.trim() : "";
+
+    if (window.__ziyaTargetMode === "story") {
+      window.__ziyaTargetMode = "post";
+      window.ZiyaApp.setState((prev) => {
+        const nextStories = [...(prev.stories || [])];
+        if (nextStories[0]) {
+          nextStories[0] = {
+            ...nextStories[0],
+            mediaKey,
+            mediaUrl: objectUrl,
+            mediaType,
+            music: nextStories[0].music || "सनराइज पल्स"
+          };
+        }
+        return {
+          ...prev,
+          stories: nextStories,
+          activities: [`स्टोरी मीडिया जोड़ा गया: ${file.name}`, ...(prev.activities || [])].slice(0, 20)
+        };
+      });
+      return;
+    }
+
+    const newPost = {
+      id: `post-${Date.now()}`,
+      author: (window.ZiyaApp.getState().userName) || "ज़िया यूज़र",
+      badge: isVideo ? "गैलरी वीडियो" : "गैलरी फ़ोटो",
+      title: file.name || (isVideo ? "नया वीडियो" : "नई फ़ोटो"),
+      caption: customCaption || (isVideo ? "गैलरी से जोड़ा गया वीडियो।" : "गैलरी से जोड़ी गई फ़ोटो।"),
+      mediaKey,
+      mediaUrl: objectUrl,
+      mediaType,
+      music: "क्रिएटर वाइब",
+      likes: 0,
+      likedByMe: false,
+      comments: []
+    };
+
+    if (captionInput) captionInput.value = "";
+
+    window.ZiyaApp.setState((prev) => ({
+      ...prev,
+      posts: [newPost, ...(prev.posts || [])],
+      activities: [`गैलरी मीडिया पोस्ट किया गया: ${file.name}`, ...(prev.activities || [])].slice(0, 20)
+    }));
+  };
+
+  window.hydrateStoredMedia = async function hydrateStoredMedia() {
+    if (!window.ZiyaApp) return;
+    revokeOldObjectUrls();
+    const state = window.ZiyaApp.getState();
+    let changed = false;
+
+    const nextPosts = [...(state.posts || [])];
+    for (let i = 0; i < nextPosts.length; i++) {
+      const p = nextPosts[i];
+      if (!p) continue;
+      if (typeof p.mediaUrl === "string" && p.mediaUrl.startsWith("blob:")) {
+        p.mediaUrl = "";
+        changed = true;
+      }
+      if (p.mediaKey) {
+        try {
+          const rec = await getMediaFromDB(p.mediaKey);
+          if (rec && rec.blob) {
+            const url = URL.createObjectURL(rec.blob);
+            activeObjectUrls.push(url);
+            if (p.mediaUrl !== url) {
+              nextPosts[i] = { ...p, mediaUrl: url, mediaType: p.mediaType || ((rec.type || "").startsWith("video/") ? "video" : "image") };
+              changed = true;
+            }
+          }
+        } catch {}
+      }
+    }
+
+    const nextStories = [...(state.stories || [])];
+    for (let i = 0; i < nextStories.length; i++) {
+      const s = nextStories[i];
+      if (!s) continue;
+      if (typeof s.mediaUrl === "string" && s.mediaUrl.startsWith("blob:")) {
+        s.mediaUrl = "";
+        changed = true;
+      }
+      if (s.mediaKey) {
+        try {
+          const rec = await getMediaFromDB(s.mediaKey);
+          if (rec && rec.blob) {
+            const url = URL.createObjectURL(rec.blob);
+            activeObjectUrls.push(url);
+            if (s.mediaUrl !== url) {
+              nextStories[i] = { ...s, mediaUrl: url };
+              changed = true;
+            }
+          }
+        } catch {}
+      }
+    }
+
+    if (changed) {
+      window.ZiyaApp.setState((prev) => ({
+        ...prev,
+        posts: nextPosts,
+        stories: nextStories
+      }));
+    } else if (typeof window.renderApp === "function") {
+      window.renderApp(window.ZiyaApp.getState());
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    ensureGalleryInput();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        let cleaned = false;
+        if (Array.isArray(parsed.posts)) {
+          for (const p of parsed.posts) {
+            if (p && typeof p.mediaUrl === "string" && p.mediaUrl.startsWith("blob:")) {
+              p.mediaUrl = "";
+              cleaned = true;
+            }
+          }
+        }
+        if (cleaned) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        }
+      }
+    } catch {}
+    await window.hydrateStoredMedia();
+  });
+})();
+</script>
+</body>
+</html>
