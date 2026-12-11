@@ -928,7 +928,22 @@ document.addEventListener("change", function (e) {
       const st = raw ? JSON.parse(raw) : null;
       if (st && Array.isArray(st.stories) && st.stories.length) {
         st.stories[0].image = String(reader.result || "");
-        st.stories[0].label = "✓";
+ window.addEventListener("DOMContentLoaded", function () {
+  try {
+    const raw = localStorage.getItem("ziyamangram_unified_state_v1");
+    const st = raw ? JSON.parse(raw) : null;
+    if (st && Array.isArray(st.stories) && st.stories[0] && st.stories[0].image) {
+      const storyEl = document.getElementById("s1") || document.querySelector('[onclick*="s1"]');
+      if (storyEl) {
+        storyEl.style.backgroundImage = `url("${st.stories[0].image}")`;
+        storyEl.style.backgroundSize = "cover";
+        storyEl.style.backgroundPosition = "center";
+        storyEl.style.border = "3px solid #e1306c";
+      }
+    }
+  } catch (e) {}
+});
+       
         localStorage.setItem(storageKey, JSON.stringify(st));
         location.reload();
       }
