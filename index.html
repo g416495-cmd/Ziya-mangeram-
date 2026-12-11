@@ -904,7 +904,15 @@
   storyFileInput.accept = "image/*";
   storyFileInput.style.display = "none";
   document.body.appendChild(storyFileInput);
+}if (!document.getElementById("zmGalleryVideoInput")) {
+  const vidInput = document.createElement("input");
+  vidInput.id = "zmGalleryVideoInput";
+  vidInput.type = "file";
+  vidInput.accept = "video/*";
+  vidInput.style.display = "none";
+  document.body.appendChild(vidInput);
 }
+
 
       });
     })();
