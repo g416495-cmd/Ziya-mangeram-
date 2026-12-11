@@ -3,2838 +3,255 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ज़िया मनग्राम</title>
+  <title>Ziya-mangram</title>
   <style>
     :root {
-      --bg: #eef2f5;
+      --bg: #f4f5f7;
       --surface: #ffffff;
-      --surface-soft: #f5f7fa;
-      --border: #dfe4ea;
       --text: #111827;
       --muted: #6b7280;
-      --primary: #0d9488;
-      --primary-dark: #0f766e;
-      --accent: #f97316;
-      --ring: linear-gradient(135deg, #0d9488, #10b981, #f59e0b, #f97316);
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
+      --border: #e5e7eb;
+      --primary: #0b57d0;
+      --primary-soft: #eef4ff;
     }
-
-    body.dark {
-      --bg: #0b0f14;
-      --surface: #131922;
-      --surface-soft: #1b2430;
-      --border: #263140;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --primary: #14b8a6;
-      --primary-dark: #0d9488;
-      --danger: #f87171;
-      --danger-bg: #2a1518;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
     }
-
     .app-shell {
-      max-width: 460px;
-      min-height: 100vh;
+      max-width: 680px;
       margin: 0 auto;
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding-bottom: 72px;
+      padding: 12px 12px 84px;
     }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-
-    .brand-logo {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: var(--ring);
-      color: #fff;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-    }
-
-    .brand-name {
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .top-actions {
+    .top-bar {
       display: flex;
       gap: 8px;
       align-items: center;
-    }
-
-    .icon-btn {
+      background: var(--surface);
+      padding: 10px 12px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .brand-title {
       font-weight: 700;
-      cursor: pointer;
-      position: relative;
+      font-size: 16px;
+      white-space: nowrap;
     }
-
-    .dot-badge {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 10px;
-      padding: 1px 5px;
-      border-radius: 999px;
+    .search-input {
+      flex: 1;
+      min-width: 120px;
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
     }
-
-    .stories-wrap {
+    .stories-bar {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       overflow-x: auto;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
     }
-
     .story-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 66px;
+      min-width: 74px;
+      text-align: center;
+      font-size: 12px;
       cursor: pointer;
     }
-
-    .story-ring {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      padding: 2.5px;
-      background: var(--ring);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .story-ring.add {
-      background: var(--border);
-    }
-
     .story-avatar {
-      width: 100%;
-      height: 100%;
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 4px;
       border-radius: 50%;
-      background: var(--surface);
-      border: 2px solid var(--surface);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 2px solid #93c5fd;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--primary);
+      font-weight: 700;
+      font-size: 16px;
     }
-
-    .story-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .story-name {
-      margin-top: 5px;
-      font-size: 11px;
-      max-width: 68px;
+    .story-music-tag {
+      font-size: 10px;
+      color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 74px;
     }
-
-    .story-box {
-      margin: 10px 14px 0;
-      background: linear-gradient(145deg, #0f172a, #1e293b);
-      color: #fff;
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .story-box img {
-      width: 100%;
-      max-height: 260px;
-      object-fit: cover;
-      border-radius: 10px;
-      margin: 10px 0;
-    }
-
-    .main-area {
-      padding: 12px 14px;
-      flex: 1;
-    }
-
-    .card {
+    .card, .panel {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-
-    .card-pad {
-      padding: 12px;
-    }
-
-    .post-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-    }
-
-    .author-wrap {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .mini-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--ring);
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .mini-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .author-name {
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .author-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .media-stage {
-      position: relative;
-      background: #000;
-      user-select: none;
-    }
-
-    .media-stage img {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .media-stage video {
-      width: 100%;
-      max-height: 380px;
-      display: block;
-    }
-
-    .big-heart {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 64px;
-      pointer-events: none;
-      animation: popHeart 0.65s ease forwards;
-    }
-
-    @keyframes popHeart {
-      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
-      40% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
-    }
-
-    .post-body {
-      padding: 10px 12px 12px;
-    }
-
-    .action-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .action-left {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .pill-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
       color: var(--text);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .pill-btn.liked {
-      border-color: #fda4af;
-      background: #fff1f2;
-      color: #e11d48;
-    }
-
-    body.dark .pill-btn.liked {
-      background: #31121d;
-      border-color: #881337;
-      color: #fb7185;
-    }
-
-    .pill-btn.saved {
-      border-color: var(--primary);
-      background: rgba(13, 148, 136, 0.14);
-      color: var(--primary);
-    }
-
-    .del-btn {
-      border: 1px solid rgba(220, 38, 38, 0.35);
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-radius: 9px;
-      padding: 6px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .caption-text {
-      font-size: 14px;
-      line-height: 1.45;
-      margin: 4px 0 8px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .comments-sec {
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-      margin-top: 6px;
-    }
-
-    .comment-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      background: var(--surface-soft);
-      padding: 7px 9px;
-      border-radius: 9px;
-      margin-bottom: 6px;
-      font-size: 13px;
-    }
-
-    .comment-meta {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .comment-box {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    input[type="text"],
-    textarea,
-    select {
-      width: 100%;
-      padding: 9px 11px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-soft);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-    }
-
-    textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-
-    .btn-primary {
-      width: 100%;
-      border: none;
-      border-radius: 10px;
-      padding: 11px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
-    .explore-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      margin-top: 10px;
-    }
-
-    .grid-tile {
-      aspect-ratio: 1 / 1;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .grid-tile img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .reel-card {
-      background: linear-gradient(160deg, #0f172a, #115e59);
-      color: #fff;
-      border-radius: 16px;
+      border-radius: 12px;
       padding: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     }
-
-    .reel-pill {
-      display: inline-block;
-      background: var(--accent);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      background: var(--primary-soft);
+      color: var(--primary);
       padding: 3px 8px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      font-weight: 600;
     }
-
-    .profile-top {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 12px;
-    }
-
-    .profile-pic {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: var(--ring);
-      color: #fff;
-      font-size: 24px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .profile-pic img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .stats-row {
-      display: flex;
-      flex: 1;
-      justify-content: space-around;
-      text-align: center;
-    }
-
-    .stat-val {
-      font-size: 17px;
-      font-weight: 800;
-    }
-
-    .stat-lbl {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .sub-tabs {
-      display: flex;
-      gap: 6px;
-      margin: 12px 0;
-    }
-
-    .sub-tabs button {
-      flex: 1;
-      padding: 8px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .sub-tabs button.active {
+    .btn-primary {
+      padding: 7px 11px;
+      border: none;
+      border-radius: 8px;
       background: var(--primary);
       color: #fff;
-      border-color: var(--primary);
+      font-size: 13px;
+      cursor: pointer;
     }
-
+    .btn-secondary {
+      padding: 7px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #f9fafb;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-mini {
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .captured-img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 8px;
+      background: #000;
+      display: block;
+    }
+    .comment-item {
+      font-size: 13px;
+      background: #f9fafb;
+      padding: 6px 9px;
+      border-radius: 7px;
+      margin-top: 6px;
+      border: 1px solid #f1f5f9;
+    }
+    .ai-panel {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+    }
+    .ai-result {
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-line;
+      color: var(--text);
+    }
     .bottom-nav {
       position: fixed;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 460px;
+      left: 0;
+      right: 0;
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
-      align-items: center;
-      padding: 7px 4px;
-      z-index: 30;
+      padding: 8px 4px;
+      z-index: 50;
     }
-
-    .nav-item {
+    .bottom-nav button {
       border: none;
       background: transparent;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 8px;
-    }
-
-    .nav-item span.ico {
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    .nav-item.active {
-      color: var(--primary);
-    }
-
-    .create-plus {
-      background: var(--ring);
-      color: #fff !important;
-      border-radius: 12px;
+      color: var(--text);
       padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
     }
-
-    .muted-note {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
+    .bottom-nav button.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <div class="topbar">
-      <div class="brand" onclick="switchTab('home')">
-        <div class="brand-logo">ज़ि</div>
-        <div class="brand-name">ज़िया मनग्राम</div>
-      </div>
-      <div class="top-actions">
-        <button class="icon-btn" onclick="switchTab('activity')" title="गतिविधि">
-          ❤️ <span id="notif-badge" class="dot-badge">0</span>
-        </button>
-        <button class="icon-btn" onclick="switchTab('messages')" title="संदेश">
-          💬
-        </button>
-        <button class="icon-btn" onclick="toggleTheme()" title="थीम">
-          🌓
-        </button>
-      </div>
+    <div class="top-bar">
+      <span class="brand-title">ज़ियाग्राम</span>
+      <input id="zmSearchInput" class="search-input" type="text" placeholder="पोस्ट, रील, स्टोरी या गाना खोजें..." />
+      <button id="zmClearSearchBtn" class="btn-secondary btn-mini" type="button">साफ़ करें</button>
     </div>
 
-    <div id="stories-bar" class="stories-wrap"></div>
-    <div id="story-viewer"></div>
-    <div id="main-area" class="main-area"></div>
-
-    <div class="bottom-nav">
-      <button id="nav-home" class="nav-item active" onclick="switchTab('home')">
-        <span class="ico">🏠</span>
-        <span>फ़ीड</span>
-      </button>
-      <button id="nav-explore" class="nav-item" onclick="switchTab('explore')">
-        <span class="ico">🔍</span>
-        <span>खोजें</span>
-      </button>
-      <button id="nav-create" class="nav-item create-plus" onclick="switchTab('create')">
-        <span class="ico">➕</span>
-        <span>बनाएं</span>
-      </button>
-      <button id="nav-reels" class="nav-item" onclick="switchTab('reels')">
-        <span class="ico">🎬</span>
-        <span>रील्स</span>
-      </button>
-      <button id="nav-profile" class="nav-item" onclick="switchTab('profile')">
-        <span class="ico">👤</span>
-        <span>प्रोफ़ाइल</span>
-      </button>
-    </div>
+    <div id="zmStoriesBar" class="stories-bar"></div>
+    <div id="main-area"></div>
   </div>
+
+  <nav class="bottom-nav" aria-label="मुख्य नेविगेशन">
+    <button type="button" data-tab="home" onclick="switchTab('home')">होम</button>
+    <button type="button" data-tab="reels" onclick="switchTab('reels')">रील्स</button>
+    <button type="button" data-tab="explore" onclick="switchTab('explore')">एक्सप्लोर</button>
+    <button type="button" data-tab="profile" onclick="switchTab('profile')">प्रोफ़ाइल</button>
+  </nav>
 
   <script>
-    const KEYS = {
-      posts: "ziya_mangram_posts_v2",
-      reels: "ziya_mangram_reels_v2",
-      stories: "ziya_mangram_stories_v2",
-      profile: "ziya_mangram_profile_v2",
-      messages: "ziya_mangram_messages_v2",
-      activity: "ziya_mangram_activity_v2",
-      theme: "ziya_mangram_theme_v2"
-    };
-
-    let currentTab = "home";
-    let profileSubTab = "posts";
-    let searchQuery = "";
-    let activeStoryId = null;
-    let showStoryCreator = false;
-    let selectedChatUser = "ज़िया टीम";
-
-    function safeRead(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return parsed ?? fallback;
-      } catch (e) {
-        return fallback;
-      }
-    }
-
-    function safeWrite(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-        return true;
-      } catch (e) {
-        alert("ब्राउज़र स्टोरेज भर गया है। कृपया छोटी फ़ोटो/वीडियो चुनें या पुरानी पोस्ट हटाएँ।");
-        return false;
-      }
-    }
-
-    let profile = safeRead(KEYS.profile, {
-      name: "ज़िया यूज़र",
-      username: "ziya_mangram",
-      bio: "ज़िया मनग्राम पर अपनी यादें, फ़ोटो और रील्स शेयर करें।",
-      avatar: "",
-      followers: 128,
-      following: 64
-    });
-
-    let posts = safeRead(KEYS.posts, [
-      {
-        id: 1,
-        text: "ज़िया मनग्राम में आपका स्वागत है! फ़ोटो पर डबल-टैप करके ❤️ लाइक करें या नीचे कमेंट लिखें।",
-        mediaType: "",
-        mediaData: "",
-        likes: 1,
-        liked: false,
-        saved: false,
-        location: "उत्तर प्रदेश, भारत",
-        time: "अभी",
-        comments: []
-      }
-    ]);
-
-    let reels = safeRead(KEYS.reels, [
-      {
-        id: 101,
-        text: "ज़िया मनग्राम रील्स — नीचे ➕ बटन से नई रील या वीडियो जोड़ें!",
-        mediaType: "",
-        mediaData: "",
-        likes: 2,
-        liked: false,
-        time: "अभी",
-        comments: []
-      }
-    ]);
-
-    let stories = safeRead(KEYS.stories, [
-      {
-        id: 201,
-        title: "स्वागत स्टोरी",
-        text: "ज़िया मनग्राम का नया Instagram-स्टाइल लुक तैयार है!",
-        imageData: "",
-        time: "अभी"
-      }
-    ]);
-
-    let messages = safeRead(KEYS.messages, {
-      "ज़िया टीम": [
-        { from: "them", text: "नमस्ते! ज़िया मनग्राम चैट में आपका स्वागत है।", time: "अभी" }
-      ],
-      "दोस्त": [
-        { from: "them", text: "नई पोस्ट कब डाल रहे हो?", time: "10:30" }
-      ]
-    });
-
-    let activities = safeRead(KEYS.activity, [
-      { id: 1, text: "ज़िया मनग्राम में आपका स्वागत है!", time: "अभी" }
-    ]);
-
-    if (localStorage.getItem(KEYS.theme) === "dark") {
-      document.body.classList.add("dark");
-    }
-
-    function toggleTheme() {
-      document.body.classList.toggle("dark");
-      localStorage.setItem(KEYS.theme, document.body.classList.contains("dark") ? "dark" : "light");
-    }
-
-    function esc(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    function timeNow() {
-      return new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function pushActivity(text) {
-      activities.unshift({ id: Date.now(), text, time: timeNow() });
-      if (activities.length > 30) activities.length = 30;
-      safeWrite(KEYS.activity, activities);
-      updateBadge();
-    }
-
-    function updateBadge() {
-      const badge = document.getElementById("notif-badge");
-      if (badge) badge.textContent = String(activities.length);
-    }
-
-    function processSelectedFile(fileInput, callback) {
-      const file = fileInput && fileInput.files && fileInput.files[0];
-      if (!file) {
-        callback("", "");
-        return;
-      }
-
-      if (file.type.startsWith("image/")) {
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () {
-            const maxW = 720;
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            callback("image", canvas.toDataURL("image/jpeg", 0.72));
-          };
-          img.onerror = function () {
-            callback("image", ev.target.result || "");
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      } else if (file.type.startsWith("video/")) {
-        if (file.size > 3.5 * 1024 * 1024) {
-          alert("कृपया 3.5 MB से छोटी वीडियो चुनें ताकि ब्राउज़र स्टोरेज में आसानी से सेव हो सके।");
-          callback("", "");
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          callback("video", ev.target.result || "");
-        };
-        reader.readAsDataURL(file);
-      } else {
-        alert("कृपया केवल फ़ोटो या वीडियो फ़ाइल चुनें।");
-        callback("", "");
-      }
-    }
-
-    function renderStories() {
-      const bar = document.getElementById("stories-bar");
-      if (!bar) return;
-      const list = stories
-        .map(
-          (s) => `
-            <div class="story-col" onclick="openStory(${s.id})">
-              <div class="story-ring">
-                <div class="story-avatar">
-                  ${s.imageData ? `<img src="${s.imageData}" alt="story" />` : "✨"}
-                </div>
-              </div>
-              <div class="story-name">${esc(s.title)}</div>
-            </div>
-          `
-        )
-        .join("");
-
-      bar.innerHTML = `
-        <div class="story-col" onclick="toggleStoryCreator()">
-          <div class="story-ring add">
-            <div class="story-avatar">+</div>
-          </div>
-          <div class="story-name">आपकी स्टोरी</div>
-        </div>
-        ${list}
-      `;
-    }
-
-    function toggleStoryCreator() {
-      showStoryCreator = !showStoryCreator;
-      activeStoryId = null;
-      renderStoryViewer();
-    }
-
-    function openStory(id) {
-      activeStoryId = id;
-      showStoryCreator = false;
-      renderStoryViewer();
-    }
-
-    function closeStoryBox() {
-      activeStoryId = null;
-      showStoryCreator = false;
-      renderStoryViewer();
-    }
-
-    function saveNewStory() {
-      const title = (document.getElementById("st-title")?.value || "").trim() || profile.name;
-      const text = (document.getElementById("st-text")?.value || "").trim();
-      const fileEl = document.getElementById("st-file");
-
-      processSelectedFile(fileEl, (type, data) => {
-        if (!text && !data) return;
-        const item = {
-          id: Date.now(),
-          title,
-          text,
-          imageData: type === "image" ? data : "",
-          time: timeNow()
-        };
-        stories.unshift(item);
-        if (safeWrite(KEYS.stories, stories)) {
-          pushActivity(`आपने नई स्टोरी "${title}" शेयर की।`);
-          showStoryCreator = false;
-          activeStoryId = item.id;
-          renderStories();
-          renderStoryViewer();
-        }
-      });
-    }
-
-    function removeStory(id) {
-      stories = stories.filter((s) => s.id !== id);
-      safeWrite(KEYS.stories, stories);
-      activeStoryId = null;
-      renderStories();
-      renderStoryViewer();
-    }
-
-    function renderStoryViewer() {
-      const box = document.getElementById("story-viewer");
-      if (!box) return;
-      if (showStoryCreator) {
-        box.innerHTML = `
-          <div class="story-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>नई स्टोरी लगाएं</strong>
-              <button class="pill-btn" onclick="closeStoryBox()">बंद करें</button>
-            </div>
-            <div style="margin-top:8px;">
-              <input id="st-title" type="text" placeholder="स्टोरी का नाम / शीर्षक" />
-            </div>
-            <div style="margin-top:6px;">
-              <input id="st-text" type="text" placeholder="स्टोरी पर क्या लिखना है?" />
-            </div>
-            <div style="margin-top:8px;font-size:12px;">
-              फ़ोटो चुनें: <input id="st-file" type="file" accept="image/*" />
-            </div>
-            <button class="btn-primary" onclick="saveNewStory()">स्टोरी शेयर करें</button>
-          </div>
-        `;
-        return;
-      }
-
-      if (activeStoryId !== null) {
-        const st = stories.find((s) => s.id === activeStoryId);
-        if (!st) {
-          box.innerHTML = "";
-          return;
-        }
-        box.innerHTML = `
-          <div class="story-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div>
-                <strong>${esc(st.title)}</strong>
-                <span style="font-size:11px;opacity:0.8;"> • ${esc(st.time)}</span>
-              </div>
-              <div style="display:flex;gap:6px;">
-                <button class="del-btn" onclick="removeStory(${st.id})">हटाएं</button>
-                <button class="pill-btn" onclick="closeStoryBox()">✕</button>
-              </div>
-            </div>
-            ${st.imageData ? `<img src="${st.imageData}" alt="story" />` : ""}
-            ${st.text ? `<p style="margin:8px 0 0;font-size:14px;">${esc(st.text)}</p>` : ""}
-          </div>
-        `;
-        return;
-      }
-
-      box.innerHTML = "";
-    }
-
-    function toggleLikePost(id, forceLike = false) {
-      const p = posts.find((item) => item.id === id);
-      if (!p) return;
-      if (forceLike) {
-        if (!p.liked) {
-          p.liked = true;
-          p.likes += 1;
-          pushActivity(`आपने एक पोस्ट को ❤️ लाइक किया।`);
-        }
-      } else {
-        p.liked = !p.liked;
-        p.likes = Math.max(0, p.likes + (p.liked ? 1 : -1));
-        if (p.liked) pushActivity(`आपने एक पोस्ट को ❤️ लाइक किया।`);
-      }
-      safeWrite(KEYS.posts, posts);
-      renderCurrentTab();
-    }
-
-    function doubleTapMedia(id, el) {
-      toggleLikePost(id, true);
-      const heart = document.createElement("div");
-      heart.className = "big-heart";
-      heart.textContent = "❤️";
-      el.appendChild(heart);
-      setTimeout(() => heart.remove(), 650);
-    }
-
-    function toggleSavePost(id) {
-      const p = posts.find((item) => item.id === id);
-      if (!p) return;
-      p.saved = !p.saved;
-      safeWrite(KEYS.posts, posts);
-      renderCurrentTab();
-    }
-
-    function sharePostText(id) {
-      const p = posts.find((item) => item.id === id);
-      if (!p) return;
-      const shareStr = `${profile.name} (ज़िया मनग्राम): ${p.text || "फ़ोटो/वीडियो पोस्ट"}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareStr)
-          .then(() => alert("पोस्ट का टेक्स्ट कॉपी हो गया है!"))
-          .catch(() => alert(shareStr));
-      } else {
-        alert(shareStr);
-      }
-    }
-
-    function removePost(id) {
-      posts = posts.filter((item) => item.id !== id);
-      safeWrite(KEYS.posts, posts);
-      renderCurrentTab();
-    }
-
-    function submitComment(postId) {
-      const inp = document.getElementById(`c-inp-${postId}`);
-      if (!inp) return;
-      const txt = inp.value.trim();
-      if (!txt) return;
-      const p = posts.find((item) => item.id === postId);
-      if (!p) return;
-      p.comments.push({ id: Date.now(), author: profile.name, text: txt, time: timeNow() });
-      safeWrite(KEYS.posts, posts);
-      pushActivity(`आपने पोस्ट पर कमेंट किया: "${txt.slice(0, 24)}"`);
-      renderCurrentTab();
-    }
-
-    function deleteComment(postId, commentId) {
-      const p = posts.find((item) => item.id === postId);
-      if (!p) return;
-      p.comments = p.comments.filter((c) => c.id !== commentId);
-      safeWrite(KEYS.posts, posts);
-      renderCurrentTab();
-    }
-
-    function renderPostCard(p) {
-      const avatarHtml = profile.avatar
-        ? `<img src="${profile.avatar}" alt="dp" />`
-        : esc(profile.name.slice(0, 1));
-
-      const mediaHtml =
-        p.mediaType === "image" && p.mediaData
-          ? `<div class="media-stage" ondblclick="doubleTapMedia(${p.id}, this)">
-               <img src="${p.mediaData}" alt="post" />
-             </div>`
-          : p.mediaType === "video" && p.mediaData
-          ? `<div class="media-stage">
-               <video src="${p.mediaData}" controls playsinline></video>
-             </div>`
-          : "";
-
-      const commentsHtml = (p.comments || [])
-        .map(
-          (c) => `
-            <div class="comment-row">
-              <div>
-                <strong>${esc(c.author || profile.name)}:</strong> ${esc(c.text)}
-                <div class="comment-meta">${esc(c.time)}</div>
-              </div>
-              <button class="del-btn" style="padding:2px 6px;font-size:11px;" onclick="deleteComment(${p.id}, ${c.id})">✕</button>
-            </div>
-          `
-        )
-        .join("");
-
-      return `
-        <div class="card">
-          <div class="post-head">
-            <div class="author-wrap">
-              <div class="mini-avatar">${avatarHtml}</div>
-              <div>
-                <div class="author-name">${esc(profile.name)}</div>
-                <div class="author-sub">${esc(p.location || "ज़िया मनग्राम")} • ${esc(p.time)}</div>
-              </div>
-            </div>
-            <button class="del-btn" onclick="removePost(${p.id})">हटाएं</button>
-          </div>
-          ${mediaHtml}
-          <div class="post-body">
-            <div class="action-row">
-              <div class="action-left">
-                <button class="pill-btn ${p.liked ? "liked" : ""}" onclick="toggleLikePost(${p.id})">
-                  ${p.liked ? "❤️" : "🤍"} ${p.likes}
-                </button>
-                <button class="pill-btn" onclick="document.getElementById('c-inp-${p.id}')?.focus()">
-                  💬 ${(p.comments || []).length}
-                </button>
-                <button class="pill-btn" onclick="sharePostText(${p.id})">📤</button>
-              </div>
-              <button class="pill-btn ${p.saved ? "saved" : ""}" onclick="toggleSavePost(${p.id})">
-                ${p.saved ? "🔖 सेव्ड" : "🔖 सेव"}
-              </button>
-            </div>
-            ${p.text ? `<div class="caption-text"><strong>${esc(profile.username)}</strong> ${esc(p.text)}</div>` : ""}
-            <div class="comments-sec">
-              ${commentsHtml}
-              <div class="comment-box">
-                <input id="c-inp-${p.id}" type="text" placeholder="प्रतिक्रिया / कमेंट लिखें..." />
-                <button class="pill-btn" onclick="submitComment(${p.id})">भेजें</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderHome() {
-      const area = document.getElementById("main-area");
-      if (!area) return;
-      const quickBar = `
-        <div class="card card-pad" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span style="font-size:13px;color:var(--muted);">नई फ़ोटो, वीडियो या पोस्ट डालें</span>
-          <button class="pill-btn" style="background:var(--primary);color:#fff;border:none;" onclick="switchTab('create')">➕ नई पोस्ट</button>
-        </div>
-      `;
-      const list =
-        posts.length > 0
-          ? posts.map(renderPostCard).join("")
-          : `<div class="card card-pad">अभी कोई पोस्ट नहीं है। नीचे ➕ बटन से पहली पोस्ट बनाएं।</div>`;
-      area.innerHTML = quickBar + list;
-    }
-
-    function onSearchInput(val) {
-      searchQuery = val;
-      renderExplore();
-      const inp = document.getElementById("explore-search");
-      if (inp) {
-        inp.focus();
-        inp.setSelectionRange(val.length, val.length);
-      }
-    }
-
-    function renderExplore() {
-      const area = document.getElementById("main-area");
-      if (!area) return;
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = q
-        ? posts.filter(
-            (p) =>
-              (p.text || "").toLowerCase().includes(q) ||
-              (p.location || "").toLowerCase().includes(q)
-          )
-        : posts;
-
-      const tiles = filtered
-        .map(
-          (p) => `
-            <div class="grid-tile" onclick="switchTab('home')">
-              ${
-                p.mediaType === "image" && p.mediaData
-                  ? `<img src="${p.mediaData}" alt="tile" />`
-                  : p.mediaType === "video"
-                  ? `🎬 वीडियो<br/>${esc((p.text || "").slice(0, 24))}`
-                  : esc((p.text || "पोस्ट").slice(0, 42))
-              }
-            </div>
-          `
-        )
-        .join("");
-
-      area.innerHTML = `
-        <input id="explore-search" type="text" value="${esc(searchQuery)}" oninput="onSearchInput(this.value)" placeholder="🔍 पोस्ट, स्थान या शब्द खोजें..." />
-        <div class="muted-note">कुल परिणाम: ${filtered.length} (कार्ड पर टैप करके फ़ीड देखें)</div>
-        <div class="explore-grid">${tiles || "<div style='grid-column:1/-1;padding:12px;'>कोई परिणाम नहीं मिला।</div>"}</div>
-      `;
-    }
-
-    function publishContent() {
-      const kind = document.getElementById("create-kind")?.value || "post";
-      const text = (document.getElementById("create-text")?.value || "").trim();
-      const loc = (document.getElementById("create-loc")?.value || "").trim();
-      const fileEl = document.getElementById("create-file");
-
-      processSelectedFile(fileEl, (mediaType, mediaData) => {
-        if (!text && !mediaData) {
-          alert("कृपया कुछ लिखें या फ़ोटो/वीडियो चुनें।");
-          return;
-        }
-
-        if (kind === "reel") {
-          reels.unshift({
-            id: Date.now(),
-            text,
-            mediaType,
-            mediaData,
-            likes: 0,
-            liked: false,
-            time: timeNow(),
-            comments: []
-          });
-          if (safeWrite(KEYS.reels, reels)) {
-            pushActivity("आपने नई रील पोस्ट की।");
-            switchTab("reels");
-          }
-        } else {
-          posts.unshift({
-            id: Date.now(),
-            text,
-            mediaType,
-            mediaData,
-            likes: 0,
-            liked: false,
-            saved: false,
-            location: loc || "ज़िया मनग्राम",
-            time: timeNow(),
-            comments: []
-          });
-          if (safeWrite(KEYS.posts, posts)) {
-            pushActivity("आपने नई फ़ीड पोस्ट शेयर की।");
-            switchTab("home");
-          }
-        }
-      });
-    }
-
-    function renderCreate() {
-      const area = document.getElementById("main-area");
-      if (!area) return;
-      area.innerHTML = `
-        <div class="card card-pad">
-          <h3 style="margin:0 0 10px;">नई पोस्ट या रील बनाएं</h3>
-          <label style="font-size:12px;font-weight:700;">कहाँ शेयर करना है?</label>
-          <select id="create-kind" style="margin:4px 0 10px;">
-            <option value="post">📸 फ़ीड पोस्ट (फ़ोटो / वीडियो / टेक्स्ट)</option>
-            <option value="reel">🎬 रील्स (शॉर्ट वीडियो / रील कार्ड)</option>
-          </select>
-
-          <textarea id="create-text" placeholder="कैप्शन या संदेश लिखें..."></textarea>
-
-          <div style="margin-top:8px;">
-            <input id="create-loc" type="text" placeholder="स्थान जोड़ें (जैसे: उत्तर प्रदेश)" />
-          </div>
-
-          <div style="margin-top:10px;font-size:13px;">
-            <strong>फ़ोटो या वीडियो चुनें:</strong><br/>
-            <input id="create-file" type="file" accept="image/*,video/*" style="margin-top:4px;" />
-          </div>
-
-          <button class="btn-primary" onclick="publishContent()">शेयर करें</button>
-        </div>
-      `;
-    }
-
-    function toggleLikeReel(id) {
-      const r = reels.find((item) => item.id === id);
-      if (!r) return;
-      r.liked = !r.liked;
-      r.likes = Math.max(0, r.likes + (r.liked ? 1 : -1));
-      safeWrite(KEYS.reels, reels);
-      renderReels();
-    }
-
-    function removeReel(id) {
-      reels = reels.filter((item) => item.id !== id);
-      safeWrite(KEYS.reels, reels);
-      renderReels();
-    }
-
-    function addReelComment(id) {
-      const inp = document.getElementById(`r-c-${id}`);
-      if (!inp) return;
-      const txt = inp.value.trim();
-      if (!txt) return;
-      const r = reels.find((item) => item.id === id);
-      if (!r) return;
-      r.comments.push({ id: Date.now(), text: txt, time: timeNow() });
-      safeWrite(KEYS.reels, reels);
-      renderReels();
-    }
-
-    function renderReels() {
-      const area = document.getElementById("main-area");
-      if (!area) return;
-      const top = `
-        <div class="card card-pad" style="display:flex;justify-content:space-between;align-items:center;">
-          <strong>कुल रील्स: ${reels.length}</strong>
-          <button class="pill-btn" style="background:var(--primary);color:#fff;border:none;" onclick="switchTab('create')">➕ रील जोड़ें</button>
-        </div>
-      `;
-
-      const list = reels
-        .map((r) => {
-          const media =
-            r.mediaType === "video" && r.mediaData
-              ? `<video src="${r.mediaData}" controls playsinline loop style="width:100%;max-height:360px;border-radius:10px;margin:8px 0;background:#000;"></video>`
-              : r.mediaType === "image" && r.mediaData
-              ? `<img src="${r.mediaData}" alt="reel" style="width:100%;max-height:340px;object-fit:cover;border-radius:10px;margin:8px 0;" />`
-              : "";
-
-          const cmts = (r.comments || [])
-            .map((c) => `<div style="font-size:12px;background:rgba(255,255,255,0.12);padding:5px 8px;border-radius:7px;margin-top:4px;">${esc(c.text)} • <span style="opacity:0.75;">${esc(c.time)}</span></div>`)
-            .join("");
-
-          return `
-            <div class="reel-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="reel-pill">ZIYA REEL</span>
-                <button class="del-btn" onclick="removeReel(${r.id})">हटाएं</button>
-              </div>
-              <div style="font-weight:700;font-size:14px;">@${esc(profile.username)} • <span style="font-size:11px;font-weight:400;">${esc(r.time)}</span></div>
-              ${media}
-              ${r.text ? `<p style="margin:8px 0;font-size:15px;line-height:1.4;">${esc(r.text)}</p>` : ""}
-              <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
-                <button class="pill-btn ${r.liked ? "liked" : ""}" onclick="toggleLikeReel(${r.id})">
-                  ${r.liked ? "❤️" : "🤍"} ${r.likes}
-                </button>
-                <span style="font-size:12px;">💬 ${(r.comments || []).length} प्रतिक्रिया</span>
-              </div>
-              ${cmts}
-              <div class="comment-box" style="margin-top:8px;">
-                <input id="r-c-${r.id}" type="text" placeholder="रील पर प्रतिक्रिया लिखें..." />
-                <button class="pill-btn" onclick="addReelComment(${r.id})">भेजें</button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-
-      area.innerHTML = top + (list || `<div class="card card-pad">अभी कोई रील नहीं है।</div>`);
-    }
-
-    function sendDirectMsg() {
-      const inp = document.getElementById("dm-input");
-      if (!inp) return;
-      const txt = inp.value.trim();
-      if (!txt) return;
-      if (!messages[selectedChatUser]) messages[selectedChatUser] = [];
-      messages[selectedChatUser].push({ from: "me", text: txt, time: timeNow() });
-      safeWrite(KEYS.messages, messages);
-      renderMessages();
-    }
-
-    function renderMessages() {
-      const area = document.getElementById("main-area");
-      if (!area) return;
-      const users = Object.keys(messages);
-      const pills = users
-        .map(
-          (u) => `
-            <button class="pill-btn ${u === selectedChatUser ? "saved" : ""}" onclick="selectedChatUser='${esc(u)}';renderMessages();">
-              ${esc(u)}
-            </button>
-          `
-        )
-        .join("");
-
-      const thread = (messages[selectedChatUser] || [])
-        .map(
-          (m) => `
-            <div style="display:flex;justify-content:${m.from === "me" ? "flex-end" : "flex-start"};margin-bottom:8px;">
-              <div style="max-width:78%;padding:8px 11px;border-radius:12px;font-size:13px;background:${
-                m.from === "me" ? "var(--primary)" : "var(--surface-soft)"
-              };color:${m.from === "me" ? "#fff" : "var(--text)"};">
-                ${esc(m.text)}
-                <div style="font-size:10px;opacity:0.75;margin-top:2px;">${esc(m.time)}</div>
-              </div>
-            </div>
-          `
-        )
-        .join("");
-
-      area.innerHTML = `
-        <div class="card card-pad">
-          <h3 style="margin:0 0 8px;">डायरेक्ट मैसेज (चैट)</h3>
-          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">${pills}</div>
-          <div style="border-top:1px solid var(--border);padding-top:10px;min-height:180px;">
-            ${thread}
-          </div>
-          <div class="comment-box">
-            <input id="dm-input" type="text" placeholder="संदेश लिखें..." />
-            <button class="pill-btn" style="background:var(--primary);color:#fff;border:none;" onclick="sendDirectMsg()">भेजें</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function clearActivity() {
-      activities = [];
-      safeWrite(KEYS.activity, activities);
-      updateBadge();
-      renderActivity();
-    }
-
-    function renderActivity() {
-      const area = document.getElementById("main-area");
-      if (!area) return;
-      const items = activities
-        .map(
-          (a) => `
-            <div class="comment-row">
-              <div>${esc(a.text)}</div>
-              <div class="comment-meta">${esc(a.time)}</div>
-            </div>
-          `
-        )
-        .join("");
-
-      area.innerHTML = `
-        <div class="card card-pad">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h3 style="margin:0;">गतिविधि / नोटिफिकेशन</h3>
-            <button class="del-btn" onclick="clearActivity()">साफ़ करें</button>
-          </div>
-          ${items || "<div class='muted-note'>कोई नई गतिविधि नहीं है।</div>"}
-        </div>
-      `;
-    }
-
-    function saveProfileChanges() {
-      const name = (document.getElementById("prof-name")?.value || "").trim() || "ज़िया यूज़र";
-      const username = (document.getElementById("prof-user")?.value || "").trim() || "ziya_mangram";
-      const bio = (document.getElementById("prof-bio")?.value || "").trim();
-      const avatarEl = document.getElementById("prof-avatar");
-
-      processSelectedFile(avatarEl, (type, data) => {
-        profile.name = name;
-        profile.username = username;
-        profile.bio = bio;
-        if (type === "image" && data) {
-          profile.avatar = data;
-        }
-        safeWrite(KEYS.profile, profile);
-        renderProfile();
-      });
-    }
-
-    function renderProfile() {
-      const area = document.getElementById("main-area");
-      if (!area) return;
-      const savedPosts = posts.filter((p) => p.saved);
-      const listToShow = profileSubTab === "saved" ? savedPosts : posts;
-
-      const avatarContent = profile.avatar
-        ? `<img src="${profile.avatar}" alt="profile" />`
-        : esc(profile.name.slice(0, 1));
-
-      area.innerHTML = `
-        <div class="card card-pad">
-          <div class="profile-top">
-            <div class="profile-pic">${avatarContent}</div>
-            <div class="stats-row">
-              <div><div class="stat-val">${posts.length}</div><div class="stat-lbl">पोस्ट</div></div>
-              <div><div class="stat-val">${profile.followers}</div><div c
-⁰⁰
-          ><div class="stat-lbl">फ़ॉलोअर्स</div></div>
-        <div><div class="stat-val">${esc(profile.following ?? 0)}</div><div class="stat-lbl">फ़ॉलोइंग</div></div>
-      </div>
-    </div>
-    <div class="card card-pad">
-      <div style="font-weight:700;font-size:15px;">${esc(profile.name || "")}</div>
-      <div class="muted-note">@${esc(profile.username || "")}</div>
-      ${profile.bio ? `<p style="margin:8px 0 0;font-size:14px;">${esc(profile.bio)}</p>` : ""}
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <button class="pill-btn ${profileSubTab === "posts" ? "active" : ""}" onclick="profileSubTab='posts';renderProfile();">पोस्ट (${posts.length})</button>
-        <button class="pill-btn ${profileSubTab === "saved" ? "active" : ""}" onclick="profileSubTab='saved';renderProfile();">सेव (${savedPosts.length})</button>
-      </div>
-    </div>
-    <div class="explore-grid">
-      ${
-        listToShow.length > 0
-          ? listToShow.map((p) => `
-              <div class="grid-tile" onclick="switchTab('home')">
-                ${
-                  p.mediaType === "image" && p.mediaData
-                    ? `<img src="${p.mediaData}" alt="profile-post" />`
-                    : p.mediaType === "video"
-                      ? `🎬 वीडियो<br/>${esc((p.text || "").slice(0, 24))}`
-                      : esc((p.text || "पोस्ट").slice(0, 42))
-                }
-              </div>
-            `).join("")
-          : `<div class="card card-pad" style="grid-column:1/-1;">दिखाने के लिए कोई पोस्ट नहीं है।</div>`
-      }
-    </div>
-  `;
-}
-
-function renderCurrentTab() {
-  if (currentTab === "home") {
-    renderHome();
-  } else if (currentTab === "explore") {
-    if (typeof renderExplore === "function") renderExplore();
-    else renderHome();
-  } else if (currentTab === "create") {
-    if (typeof renderCreate === "function") renderCreate();
-    else renderHome();
-  } else if (currentTab === "reels") {
-    if (typeof renderReels === "function") renderReels();
-    else renderHome();
-  } else if (currentTab === "profile") {
-    renderProfile();
-  } else if (currentTab === "activity") {
-    if (typeof renderActivity === "function") renderActivity();
-    else renderHome();
-  } else if (currentTab === "messages") {
-    if (typeof renderMessages === "function") renderMessages();
-    else renderHome();
-  } else {
-    renderHome();
-  }
-}                            
-(function (){
-  const FOLLOW_STORAGE_KEY = "ziya_mangeram_follow_state_v1";
-
-  function loadFollowState() {
-    try {
-      const raw = localStorage.getItem(FOLLOW_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          followingUsers: Array.isArray(parsed.followingUsers) ? parsed.followingUsers : [],
-          userCounts: parsed.userCounts && typeof parsed.userCounts === "object" ? parsed.userCounts : {}
-        };
-      }
-    } catch (e) {}
-    return { followingUsers: [], userCounts: {} };
-  }
-
-  function saveFollowState(state) {
-    try {
-      localStorage.setItem(FOLLOW_STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
-  }
-
-  function persistAppData() {
-    try {
-      if (typeof saveData === "function") saveData();
-      else if (typeof saveState === "function") saveState();
-      else if (typeof posts !== "undefined") {
-        localStorage.setItem("ziya_posts", JSON.stringify(posts));
-      }
-    } catch (e) {}
-  }
-
-  function getUserKey(post) {
-    if (!post) return "ziya-user";
-    return String(post.username || post.handle || post.author || post.user || "ziya-user").trim();
-  }
-
-  function getDisplayUserName(post) {
-    if (!post) return "ज़िया यूज़र";
-    return String(post.author || post.user || post.name || post.username || "ज़िया यूज़र").trim();
-  }
-
-  window.toggleFollowUser = function (encodedKey, encodedName) {
-    const userKey = decodeURIComponent(encodedKey || "");
-    const userName = decodeURIComponent(encodedName || "यूज़र");
-    if (!userKey) return;
-
-    const state = loadFollowState();
-    const idx = state.followingUsers.indexOf(userKey);
-    const currentCount = Number(state.userCounts[userKey] ?? 0);
-
-    if (idx === -1) {
-      state.followingUsers.push(userKey);
-      state.userCounts[userKey] = Math.max(0, currentCount + 1);
-      if (typeof profile === "object" && profile !== null) {
-        profile.following = Number(profile.following ?? 0) + 1;
-      }
-    } else {
-      state.followingUsers.splice(idx, 1);
-      state.userCounts[userKey] = Math.max(0, currentCount - 1);
-      if (typeof profile === "object" && profile !== null) {
-        profile.following = Math.max(0, Number(profile.following ?? 0) - 1);
-      }
-    }
-
-    saveFollowState(state);
-    persistAppData();
-    if (typeof renderCurrentTab === "function") renderCurrentTab();
-    else if (typeof renderHome === "function") renderHome();
-    if (typeof renderProfile === "function" && typeof currentTab !== "undefined" && currentTab === "profile") {
-      renderProfile();
-    }
-    if (typeof showToast === "function") {
-      showToast(idx === -1 ? `${userName} को फ़ॉलो किया गया` : `${userName} को अनफ़ॉलो किया गया`);
-    }
-  };
-
-  window.togglePostLikeCount = function (postIdOrIndex) {
-    if (typeof posts === "undefined" || !Array.isArray(posts)) return;
-    let targetPost = posts.find((p) => p && String(p.id) === String(postIdOrIndex));
-    if (!targetPost && typeof posts[postIdOrIndex] !== "undefined") {
-      targetPost = posts[postIdOrIndex];
-    }
-    if (!targetPost) return;
-
-    const currentLikes = Number(targetPost.likes ?? targetPost.likeCount ?? 0);
-    const isLiked = Boolean(targetPost.liked || targetPost.isLiked);
-
-    if (isLiked) {
-      targetPost.liked = false;
-      targetPost.isLiked = false;
-      targetPost.likes = Math.max(0, currentLikes - 1);
-      if ("likeCount" in targetPost) targetPost.likeCount = targetPost.likes;
-    } else {
-      targetPost.liked = true;
-      targetPost.isLiked = true;
-      targetPost.likes = currentLikes + 1;
-      if ("likeCount" in targetPost) targetPost.likeCount = targetPost.likes;
-    }
-
-    persistAppData();
-    if (typeof renderCurrentTab === "function") renderCurrentTab();
-    else if (typeof renderHome === "function") renderHome();
-  };
-
-  function getMyStoryMedia() {
-    if (typeof stories !== "undefined" && Array.isArray(stories)) {
-      const ownStory = stories.find(
-        (s) => s && (s.isOwn || s.mine || s.isMe || s.user === "आप" || s.author === "आप" || s.name === "आपकी स्टोरी")
-      );
-      if (ownStory) {
-        return ownStory.image || ownStory.img || ownStory.photo || ownStory.media || ownStory.src || "";
-      }
-    }
-    if (typeof profile === "object" && profile !== null && profile.avatar) {
-      return profile.avatar;
-    }
-    return "";
-  }
-
-  function enhanceStoriesUI() {
-    const myMedia = getMyStoryMedia();
-    const candidates = Array.from(document.querySelectorAll("div, button, a, span"));
-
-    candidates.forEach((el) => {
-      const txt = (el.textContent || "").trim();
-      if (txt === "आपकी स्टोरी" || txt.startsWith("आपकी स्टोरी")) {
-        const parent = el.parentElement;
-        if (!parent || parent.dataset.storyPhotoEnhanced === "1") return;
-        parent.dataset.storyPhotoEnhanced = "1";
-
-        const circle = parent.querySelector("div, button, span");
-        if (circle) {
-          circle.style.position = "relative";
-          circle.style.overflow = "visible";
-
-          if (myMedia) {
-            circle.innerHTML = `
-              <img src="${myMedia}" alt="आपकी स्टोरी"
-                style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />
-              <span title="नई स्टोरी जोड़ें"
-                style="position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;
-                       background:#0095f6;color:#fff;font-size:15px;font-weight:700;line-height:20px;
-                       text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.25);">+</span>
-            `;
-          } else if (!circle.querySelector(".zm-side-plus")) {
-            const plusBadge = document.createElement("span");
-            plusBadge.className = "zm-side-plus";
-            plusBadge.textContent = "+";
-            plusBadge.style.cssText =
-              "position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;" +
-              "background:#0095f6;color:#fff;font-size:15px;font-weight:700;line-height:20px;" +
-              "text-align:center;border:2px solid #fff;";
-            circle.appendChild(plusBadge);
-          }
-        }
-      }
-    });
-  }
-
-  function enhanceFollowAndLikesUI() {
-    if (typeof posts === "undefined" || !Array.isArray(posts)) return;
-    const followState = loadFollowState();
-
-    if (typeof profile === "object" && profile !== null) {
-      if (typeof profile.followers === "undefined") profile.followers = 0;
-      profile.following = followState.followingUsers.length;
-    }
-
-    const postCards = document.querySelectorAll(".post-card, .feed-card, article, .card");
-    postCards.forEach((card, index) => {
-      if (card.dataset.zmEnhanced === "1") return;
-      const post = posts[index];
-      if (!post) return;
-      card.dataset.zmEnhanced = "1";
-
-      const userKey = getUserKey(post);
-      const userName = getDisplayUserName(post);
-      const isFollowing = followState.followingUsers.includes(userKey);
-      const followersCount = Number(followState.userCounts[userKey] ?? post.followers ?? 0);
-
-      const headerRow =
-        card.querySelector(".post-header, .card-header, .author-row") || card.firstElementChild;
-      if (headerRow && !headerRow.querySelector(".zm-follow-wrap")) {
-        const followWrap = document.createElement("span");
-        followWrap.className = "zm-follow-wrap";
-        followWrap.style.cssText =
-          "display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle;";
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = isFollowing ? "फ़ॉलोइंग" : "फ़ॉलो करें";
-        btn.style.cssText =
-          "padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;" +
-          (isFollowing
-            ? "background:#efefef;color:#111;border:1px solid #ccc;"
-            : "background:#0095f6;color:#fff;border:none;");
-        btn.onclick = function (ev) {
-          ev.stopPropagation();
-          window.toggleFollowUser(encodeURIComponent(userKey), encodeURIComponent(userName));
-        };
-
-        const countSpan = document.createElement("span");
-        countSpan.className = "zm-followers-count";
-        countSpan.textContent = `फ़ॉलोअर्स: ${followersCount}`;
-        countSpan.style.cssText = "font-size:12px;color:#666;";
-
-        followWrap.appendChild(btn);
-        followWrap.appendChild(countSpan);
-
-        const deleteBtn = Array.from(headerRow.querySelectorAll("button")).find((b) =>
-          (b.textContent || "").includes("हटाएं")
-        );
-        if (deleteBtn) {
-          headerRow.insertBefore(followWrap, deleteBtn);
-        } else {
-          headerRow.appendChild(followWrap);
-        }
-      }
-
-      const likesCount = Number(post.likes ?? post.likeCount ?? 0);
-      const likeButtons = Array.from(card.querySelectorAll("button")).filter((b) => {
-        const t = (b.textContent || "").trim();
-        return t.includes("❤") || t.includes("♥") || t.includes("लाइक") || /^\d+$/.test(t);
-      });
-      if (likeButtons.length > 0) {
-        const primaryLikeBtn = likeButtons[0];
-        const postRef = typeof post.id !== "undefined" ? post.id : index;
-        primaryLikeBtn.onclick = function (ev) {
-          ev.preventDefault();
-          window.togglePostLikeCount(postRef);
-        };
-        const hasNumber = /\d+/.test(primaryLikeBtn.textContent || "");
-        if (!hasNumber) {
-          const countBadge = document.createElement("span");
-          countBadge.textContent = ` ${likesCount}`;
-          primaryLikeBtn.appendChild(countBadge);
-        }
-      }
-    });
-  }
-
-  function runEnhancements() {
-    enhanceStoriesUI();
-    enhanceFollowAndLikesUI();
-  }
-
-  if (typeof renderStories === "function") {
-    const origRenderStories = renderStories;
-    window.renderStories = function (...args) {
-      const res = origRenderStories.apply(this, args);
-      setTimeout(enhanceStoriesUI, 0);
-      return res;
-    };
-    renderStories = window.renderStories;
-  }
-
-  if (typeof renderHome === "function") {
-    const origRenderHome = renderHome;
-    window.renderHome = function (...args) {
-      const res = origRenderHome.apply(this, args);
-      setTimeout(runEnhancements, 0);
-      return res;
-    };
-    renderHome = window.renderHome;
-  }
-
-  if (typeof renderProfile === "function") {
-    const origRenderProfile = renderProfile;
-    window.renderProfile = function (...args) {
-      const followState = loadFollowState();
-      if (typeof profile === "object" && profile !== null) {
-        profile.following = followState.followingUsers.length;
-        if (typeof profile.followers === "undefined") profile.followers = 0;
-      }
-      const res = origRenderProfile.apply(this, args);
-      setTimeout(runEnhancements, 0);
-      return res;
-    };
-    renderProfile = window.renderProfile;
-  }
-
-  setTimeout(runEnhancements, 120);
-const SAVED_REELS_KEY = "ziya_mangeram_saved_reels_v1";
-
-function loadSavedReels() {
-  try {
-    const raw = localStorage.getItem(SAVED_REELS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function saveSavedReels(list) {
-  try {
-    localStorage.setItem(SAVED_REELS_KEY, JSON.stringify(list));
-  } catch (e) {}
-}
-
-function getReelsSourceList() {
-  if (typeof reels !== "undefined" && Array.isArray(reels) && reels.length > 0) {
-    return reels;
-  }
-  if (typeof posts !== "undefined" && Array.isArray(posts)) {
-    return posts.filter(
-      (p) => p && (p.type === "reel" || p.kind === "reel" || p.isReel || p.video || p.videoUrl)
-    );
-  }
-  return [];
-}
-
-function getReelIdAt(index, card) {
-  const list = getReelsSourceList();
-  const item = list[index];
-  if (item && typeof item.id !== "undefined") return String(item.id);
-  if (card && card.getAttribute("data-reel-id")) return String(card.getAttribute("data-reel-id"));
-  return `reel_${index}`;
-}
-
-function getReelTitleAt(index, reelId) {
-  const list = getReelsSourceList();
-  const item = list[index];
-  if (item) {
-    return String(item.title || item.caption || item.text || item.desc || `रील #${index + 1}`).trim();
-  }
-  return `रील (${reelId})`;
-}
-
-window.toggleSaveReel = function (reelId) {
-  const idStr = String(reelId ?? "");
-  if (!idStr) return;
-
-  const saved = loadSavedReels();
-  const idx = saved.indexOf(idStr);
-  let isNowSaved = false;
-
-  if (idx === -1) {
-    saved.push(idStr);
-    isNowSaved = true;
-  } else {
-    saved.splice(idx, 1);
-    isNowSaved = false;
-  }
-
-  saveSavedReels(saved);
-
-  if (typeof renderCurrentTab === "function") renderCurrentTab();
-  else setTimeout(runExtendedEnhancements, 0);
-
-  if (typeof showToast === "function") {
-    showToast(isNowSaved ? "रील सेव हो गई" : "सेव्ड रील से हटाई गई");
-  }
-};
-
-function syncFollowCountsInProfile() {
-  const followState = loadFollowState();
-  if (typeof profile === "object" && profile !== null) {
-    if (typeof profile.followers === "undefined") profile.followers = 0;
-    profile.following = followState.followingUsers.length;
-  }
-}
-
-function enhanceReelsSaveButtonsUI() {
-  const saved = loadSavedReels();
-  const cards = document.querySelectorAll(".reel-card, .reels-card, [data-reel-id], .video-card");
-
-  cards.forEach((card, index) => {
-    if (card.dataset.zmReelSaveBtn === "1") return;
-    card.dataset.zmReelSaveBtn = "1";
-
-    const reelId = getReelIdAt(index, card);
-    const isSaved = saved.includes(String(reelId));
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "zm-save-reel-btn";
-    btn.textContent = isSaved ? "सेव्ड ✓" : "सेव करें";
-    btn.style.cssText =
-      "margin-left:8px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;" +
-      (isSaved
-        ? "background:#111;color:#fff;border:1px solid #111;"
-        : "background:#efefef;color:#111;border:1px solid #ccc;");
-
-    btn.onclick = function (ev) {
-      ev.stopPropagation();
-      window.toggleSaveReel(reelId);
-    };
-
-    const actionBar = card.querySelector(".reel-actions, .post-actions, .card-actions") || card;
-    actionBar.appendChild(btn);
-  });
-}
-
-function renderSavedReelsSectionInProfile() {
-  const isProfileTab =
-    (typeof currentTab !== "undefined" && currentTab === "profile") ||
-    Boolean(document.querySelector(".profile-top, .stats-row"));
-  if (!isProfileTab) return;
-
-  const profileRoot =
-    document.querySelector("#profile-area, #profile-view, .profile-container, .profile-top")?.parentElement ||
-    document.body;
-  if (!profileRoot || profileRoot.querySelector("#zm-saved-reels-section")) return;
-
-  const savedIds = loadSavedReels();
-  const list = getReelsSourceList();
-
-  const section = document.createElement("div");
-  section.id = "zm-saved-reels-section";
-  section.style.cssText =
-    "margin:12px;padding:12px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.08);";
-
-  const heading = document.createElement("div");
-  heading.textContent = `सेव्ड रील्स (${savedIds.length})`;
-  heading.style.cssText = "font-weight:700;font-size:15px;margin-bottom:8px;";
-  section.appendChild(heading);
-
-  if (savedIds.length === 0) {
-    const emptyNote = document.createElement("div");
-    emptyNote.textContent = "अभी कोई रील सेव नहीं की गई है।";
-    emptyNote.style.cssText = "font-size:13px;color:#666;";
-    section.appendChild(emptyNote);
-  } else {
-    const wrap = document.createElement("div");
-    wrap.style.cssText = "display:flex;flex-direction:column;gap:8px;";
-
-    savedIds.forEach((id, idx) => {
-      const matchedIndex = list.findIndex((item, i) => String(item?.id ?? `reel_${i}`) === String(id));
-      const title = getReelTitleAt(matchedIndex >= 0 ? matchedIndex : idx, id);
-
-      const row = document.createElement("div");
-      row.style.cssText =
-        "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:#f7f7f7;";
-
-      const label = document.createElement("span");
-      label.textContent = title;
-      label.style.cssText = "font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
-
-      const removeBtn = document.createElement("button");
-      removeBtn.type = "button";
-      removeBtn.textContent = "हटाएं";
-      removeBtn.style.cssText =
-        "padding:3px 9px;border-radius:8px;border:1px solid #ddd;background:#fff;font-size:12px;cursor:pointer;flex-shrink:0;";
-      removeBtn.onclick = function () {
-        window.toggleSaveReel(id);
-      };
-
-      row.appendChild(label);
-      row.appendChild(removeBtn);
-      wrap.appendChild(row);
-    });
-
-    section.appendChild(wrap);
-  }
-
-  profileRoot.appendChild(section);
-}
-
-function runExtendedEnhancements() {
-  syncFollowCountsInProfile();
-  enhanceReelsSaveButtonsUI();
-  renderSavedReelsSectionInProfile();
-}
-
-if (typeof renderReels === "function") {
-  const origRenderReels = renderReels;
-  window.renderReels = function (...args) {
-    const res = origRenderReels.apply(this, args);
-    setTimeout(runExtendedEnhancements, 0);
-    return res;
-  };
-  renderReels = window.renderReels;
-}
-
-if (typeof renderProfile === "function") {
-  const origRenderProfileExt = renderProfile;
-  window.renderProfile = function (...args) {
-    syncFollowCountsInProfile();
-    const res = origRenderProfileExt.apply(this, args);
-    setTimeout(runExtendedEnhancements, 0);
-    return res;
-  };
-  renderProfile = window.renderProfile;
-}
-
-setTimeout(runExtendedEnhancements,
-const ZM_STORY_MUSIC_KEY = "ziya_mangeram_story_music_v1";
-
-const ZM_STORY_SONGS = [
-  { title: "सुकून भरी शाम", artist: "Ziya Mix", url: "" },
-  { title: "सफ़र के पल", artist: "Acoustic Vibe", url: "" },
-  { title: "रात की धुन", artist: "Lo-Fi Beats", url: "" }
-];
-
-let zmStoryAudio = null;
-
-function loadZmStoryMusic() {
-  try {
-    const raw = localStorage.getItem(ZM_STORY_MUSIC_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function saveZmStoryMusic(data) {
-  try {
-    localStorage.setItem(ZM_STORY_MUSIC_KEY, JSON.stringify(data));
-  } catch (e) {}
-}
-
-window.setZmStorySong = function (storyId, songObj) {
-  const id = String(storyId || "story_0");
-  const data = loadZmStoryMusic();
-  if (!songObj || !songObj.title) {
-    delete data[id];
-  } else {
-    data[id] = {
-      title: String(songObj.title).trim(),
-      artist: String(songObj.artist || "").trim(),
-      url: String(songObj.url || "").trim()
-    };
-  }
-  saveZmStoryMusic(data);
-  renderZmStoryMusicUI();
-};
-
-window.playZmStorySong = function (songObj) {
-  if (!songObj || !songObj.title) return;
-  if (!songObj.url) {
-    if (typeof showToast === "function") {
-      showToast(`🎵 ${songObj.title}${songObj.artist ? " - " + songObj.artist : ""}`);
-    }
-    return;
-  }
-
-  if (!zmStoryAudio) {
-    zmStoryAudio = new Audio();
-  }
-
-  if (zmStoryAudio.src === songObj.url && !zmStoryAudio.paused) {
-    zmStoryAudio.pause();
-    return;
-  }
-
-  zmStoryAudio.src = songObj.url;
-  zmStoryAudio.play().catch(function () {});
-};
-
-function promptZmStorySong(storyId) {
-  const optionsText = ZM_STORY_SONGS.map(
-    (s, idx) => `${idx + 1}. ${s.title} (${s.artist})`
-  ).join("\n");
-
-  const input = prompt(
-    `स्टोरी के लिए गाना चुनें (1-${ZM_STORY_SONGS.length}) या खुद के गाने का नाम लिखें (हटाने के लिए खाली छोड़ें):\n\n${optionsText}`
-  );
-  if (input === null) return;
-
-  const trimmed = input.trim();
-  if (!trimmed) {
-    window.setZmStorySong(storyId, null);
-    return;
-  }
-
-  const num = parseInt(trimmed, 10);
-  if (!isNaN(num) && num >= 1 && num <= ZM_STORY_SONGS.length) {
-    window.setZmStorySong(storyId, ZM_STORY_SONGS[num - 1]);
-    return;
-  }
-
-  const audioUrl = prompt("ऑडियो (.mp3) लिंक है तो यहाँ डालें (नहीं है तो खाली छोड़ दें):", "");
-  window.setZmStorySong(storyId, {
-    title: trimmed,
-    artist: "कस्टम गाना",
-    url: audioUrl ? audioUrl.trim() : ""
-  });
-}
-
-function renderZmStoryMusicUI() {
-  const data = loadZmStoryMusic();
-  const storyEls = document.querySelectorAll(
-    ".story-item, .story-card, .stories-item, [data-story-id]"
-  );
-
-  storyEls.forEach((el, idx) => {
-    const storyId = el.getAttribute("data-story-id") || `story_${idx}`;
-    const song = data[storyId];
-
-    let badge = el.querySelector(".zm-story-song-btn");
-    if (!badge) {
-      badge = document.createElement("button");
-      badge.type = "button";
-      badge.className = "zm-story-song-btn";
-      badge.style.cssText =
-        "margin-top:4px;padding:2px 8px;border-radius:999px;border:1px solid #ddd;background:#fff;font-size:11px;cursor:pointer;";
-      el.appendChild(badge);
-    }
-
-    badge.textContent = song && song.title ? `🎵 ${song.title}` : "🎵 गाना लगाएं";
-    badge.onclick = function (ev) {
-      ev.stopPropagation();
-      if (song && song.url) {
-        window.playZmStorySong(song);
-      } else {
-        promptZmStorySong(storyId);
-      }
-    };
-
-    let editBtn = el.querySelector(".zm-story-song-edit");
-    if (!editBtn) {
-      editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "zm-story-song-edit";
-      editBtn.textContent = "बदलें";
-      editBtn.style.cssText =
-        "margin-left:4px;margin-top:4px;padding:2px 6px;border-radius:999px;border:1px solid #ccc;background:#f5f5f5;font-size:10px;cursor:pointer;";
-      editBtn.onclick = function (ev) {
-        ev.stopPropagation();
-        promptZmStorySong(storyId);
-      };
-      el.appendChild(editBtn);
-    }
-  });
-}
-
-setTimeout(renderZmStoryMusicUI, 200);
- const ZM_MEDIA_AUDIO_KEY = "ziya_mangeram_media_audio_v1";
-let zmMediaAudioPlayer = null;
-
-function loadZmMediaAudio() {
-  try {
-    const raw = localStorage.getItem(ZM_MEDIA_AUDIO_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function saveZmMediaAudio(map) {
-  try {
-    localStorage.setItem(ZM_MEDIA_AUDIO_KEY, JSON.stringify(map));
-  } catch (e) {}
-}
-
-window.setZmMediaTrack = function (mediaId, trackObj) {
-  const id = String(mediaId || "");
-  if (!id) return;
-  const map = loadZmMediaAudio();
-
-  if (!trackObj || !trackObj.title) {
-    delete map[id];
-  } else {
-    map[id] = {
-      title: String(trackObj.title).trim(),
-      url: String(trackObj.url || "").trim()
-    };
-  }
-
-  saveZmMediaAudio(map);
-  renderZmMediaAudioUI();
-};
-
-window.toggleZmMediaAudio = function (trackObj) {
-  if (!trackObj || !trackObj.title) return;
-  if (!trackObj.url) {
-    if (typeof showToast === "function") {
-      showToast(`🎧 ${trackObj.title}`);
-    }
-    return;
-  }
-
-  if (!zmMediaAudioPlayer) {
-    zmMediaAudioPlayer = new Audio();
-  }
-
-  if (zmMediaAudioPlayer.src === trackObj.url && !zmMediaAudioPlayer.paused) {
-    zmMediaAudioPlayer.pause();
-    if (typeof showToast === "function") showToast("ऑडियो रोका गया");
-    return;
-  }
-
-  zmMediaAudioPlayer.src = trackObj.url;
-  zmMediaAudioPlayer.play().catch(function () {});
-  if (typeof showToast === "function") showToast(`🎧 चल रहा है: ${trackObj.title}`);
-};
-
-function promptZmMediaTrack(mediaId) {
-  const title = prompt("पोस्ट या रील के लिए गाने/ऑडियो का नाम लिखें (हटाने के लिए खाली छोड़ें):", "");
-  if (title === null) return;
-
-  const trimmedTitle = title.trim();
-  if (!trimmedTitle) {
-    window.setZmMediaTrack(mediaId, null);
-    return;
-  }
-
-  const url = prompt("ऑडियो या गाने का लिंक (.mp3 / URL) है तो डालें (नहीं है तो खाली छोड़ दें):", "");
-  window.setZmMediaTrack(mediaId, {
-    title: trimmedTitle,
-    url: url ? url.trim() : ""
-  });
-}
-
-function renderZmMediaAudioUI() {
-  const map = loadZmMediaAudio();
-  const cards = document.querySelectorAll(
-    ".post-card, .feed-card, .reel-card, .reels-card, .video-card, [data-post-id], [data-reel-id], article"
-  );
-
-  cards.forEach((card, index) => {
-    const mediaId =
-      card.getAttribute("data-reel-id") ||
-      card.getAttribute("data-post-id") ||
-      `media_${index}`;
-    const track = map[mediaId];
-
-    let playBtn = card.querySelector(".zm-media-audio-btn");
-    if (!playBtn) {
-      playBtn = document.createElement("button");
-      playBtn.type = "button";
-      playBtn.className = "zm-media-audio-btn";
-      playBtn.style.cssText =
-        "margin-left:6px;padding:4px 9px;border-radius:999px;border:1px solid #ddd;background:#f7f7f7;font-size:11px;cursor:pointer;";
-      const actionBar = card.querySelector(".reel-actions, .post-actions, .card-actions") || card;
-      actionBar.appendChild(playBtn);
-    }
-
-    playBtn.textContent = track && track.title ? `🎧 ${track.title}` : "🎧 गाना जोड़ें";
-    playBtn.onclick = function (ev) {
-      ev.stopPropagation();
-      if (track) {
-        window.toggleZmMediaAudio(track);
-      } else {
-        promptZmMediaTrack(mediaId);
-      }
-    };
-
-    let setBtn = card.querySelector(".zm-media-audio-set");
-    if (!setBtn) {
-      setBtn = document.createElement("button");
-      setBtn.type = "button";
-      setBtn.className = "zm-media-audio-set";
-      setBtn.textContent = "♪";
-      setBtn.title = "गाना बदलें";
-      setBtn.style.cssText =
-        "margin-left:4px;padding:4px 7px;border-radius:999px;border:1px solid #ccc;background:#fff;font-size:11px;cursor:pointer;";
-      const actionBar = card.querySelector(".reel-actions, .post-actions, .card-actions") || card;
-      actionBar.appendChild(setBtn);
-    }
-
-    setBtn.onclick = function (ev) {
-      ev.stopPropagation();
-      promptZmMediaTrack(mediaId);
-    };
-  });
-}
-
-setTimeout(renderZmMediaAudioUI, 220);
-function filterZmFeedByQuery(queryText) {
-  const q = String(queryText || "").trim().toLowerCase();
-  const cards = document.querySelectorAll(
-    ".post-card, .feed-card, .reel-card, .reels-card, .story-item, .story-card, article"
-  );
-
-  cards.forEach((card) => {
-    if (!q) {
-      card.style.display = "";
-      return;
-    }
-    const text = (card.innerText || card.textContent || "").toLowerCase();
-    card.style.display = text.includes(q) ? "" : "none";
-  });
-}
-
-function renderZmSearchBar() {
-  if (document.getElementById("zm-search-wrapper")) return;
-
-  const wrapper = document.createElement("div");
-  wrapper.id = "zm-search-wrapper";
-  wrapper.style.cssText =
-    "display:flex;gap:6px;padding:8px 10px;margin:8px;background:#f7f7f7;border:1px solid #e0e0e0;border-radius:10px;align-items:center;";
-
-  wrapper.innerHTML = `
-    <input id="zm-search-input" type="text" placeholder="पोस्ट, रील, स्टोरी या गाना खोजें..." style="flex:1;padding:6px 10px;border:1px solid #ccc;border-radius:8px;font-size:13px;background:#fff;" />
-    <button id="zm-search-clear" type="button" style="padding:6px 10px;border:none;border-radius:8px;background:#e5e5e5;color:#222;font-size:12px;cursor:pointer;">साफ़ करें</button>
-  `;
-
-  const targetTop =
-    document.querySelector("main, .main-content, .feed-container, .app-container") ||
-    document.body;
-  targetTop.insertBefore(wrapper, targetTop.firstChild);
-
-  const input = document.getElementById("zm-search-input");
-  const clearBtn = document.getElementById("zm-search-clear");
-
-  input.addEventListener("input", function () {
-    filterZmFeedByQuery(input.value);
-  });
-
-  clearBtn.addEventListener("click", function () {
-    input.value = "";
-    filterZmFeedByQuery("");
-  });
-}
-
-setTimeout(renderZmSearchBar, 260);
-const ZM_HIDDEN_ITEMS_KEY = "ziya_mangeram_hidden_items_v1";
-const ZM_CUSTOM_CAPTIONS_KEY = "ziya_mangeram_custom_captions_v1";
-
-function loadZmJsonMap(key) {
-  try {
-    const raw = localStorage.getItem(key);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function saveZmJsonMap(key, val) {
-  try {
-    localStorage.setItem(key, JSON.stringify(val));
-  } catch (e) {}
-}
-
-function renderZmManageCardButtons() {
-  const hiddenMap = loadZmJsonMap(ZM_HIDDEN_ITEMS_KEY);
-  const captionMap = loadZmJsonMap(ZM_CUSTOM_CAPTIONS_KEY);
-
-  const cards = document.querySelectorAll(
-    ".post-card, .feed-card, .reel-card, .reels-card, article"
-  );
-
-  cards.forEach((card, idx) => {
-    const cardId =
-      card.getAttribute("data-reel-id") ||
-      card.getAttribute("data-post-id") ||
-      `manage_card_${idx}`;
-
-    if (hiddenMap[cardId]) {
-      card.style.display = "none";
-      return;
-    }
-
-    const captionTarget = card.querySelector(
-      ".caption, .post-caption, .reel-caption, p"
-    );
-    if (captionTarget && captionMap[cardId]) {
-      captionTarget.textContent = captionMap[cardId];
-    }
-
-    if (card.querySelector(".zm-card-manage-bar")) return;
-
-    const bar = document.createElement("div");
-    bar.className = "zm-card-manage-bar";
-    bar.style.cssText =
-      "display:flex;gap:6px;margin-top:6px;font-size:11px;";
-
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.textContent = "✎ एडिट";
-    editBtn.style.cssText =
-      "padding:3px 8px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer;";
-    editBtn.onclick = function (ev) {
-      ev.stopPropagation();
-      const currentText = captionTarget ? captionTarget.textContent : "";
-      const updated = prompt("नया कैप्शन / टेक्स्ट लिखें:", currentText || "");
-      if (updated === null) return;
-      const clean = updated.trim();
-      if (clean) {
-        const nextCaptions = loadZmJsonMap(ZM_CUSTOM_CAPTIONS_KEY);
-        nextCaptions[cardId] = clean;
-        saveZmJsonMap(ZM_CUSTOM_CAPTIONS_KEY, nextCaptions);
-        if (captionTarget) captionTarget.textContent = clean;
-      }
-    };
-
-    const hideBtn = document.createElement("button");
-    hideBtn.type = "button";
-    hideBtn.textContent = "🗑 हटाएं";
-    hideBtn.style.cssText =
-      "padding:3px 8px;border:1px solid #f0c2c2;border-radius:6px;background:#fff5f5;color:#b00020;cursor:pointer;";
-    hideBtn.onclick = function (ev) {
-      ev.stopPropagation();
-      const nextHidden = loadZmJsonMap(ZM_HIDDEN_ITEMS_KEY);
-      nextHidden[cardId] = true;
-      saveZmJsonMap(ZM_HIDDEN_ITEMS_KEY, nextHidden);
-      card.style.display = "none";
-    };
-
-    bar.appendChild(editBtn);
-    bar.appendChild(hideBtn);
-    card.appendChild(bar);
-  });
-}
-
-setTimeout(renderZmManageCardButtons, 280);
-const ZM_PROFILE_META_KEY = "ziya_mangeram_profile_meta_v1";
-
-function loadZmProfileMeta() {
-  try {
-    const raw = localStorage.getItem(ZM_PROFILE_META_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === "object"
-      ? parsed
-      : { name: "", bio: "" };
-  } catch (e) {
-    return { name: "", bio: "" };
-  }
-}
-
-function saveZmProfileMeta(meta) {
-  try {
-    localStorage.setItem(ZM_PROFILE_META_KEY, JSON.stringify(meta));
-  } catch (e) {}
-}
-
-function renderZmProfileEditorPanel() {
-  const profileSection = document.querySelector(
-    "#profile, .profile-page, .profile-section, [data-tab='profile']"
-  );
-  if (!profileSection || document.getElementById("zm-profile-editor-box")) return;
-
-  const meta = loadZmProfileMeta();
-  const box = document.createElement("div");
-  box.id = "zm-profile-editor-box";
-  box.style.cssText =
-    "margin:12px 0;padding:10px;border:1px solid #e0e0e0;border-radius:10px;background:#fafafa;font-size:12px;";
-
-  box.innerHTML = `
-    <div style="font-weight:bold;margin-bottom:6px;">प्रोफ़ाइल जानकारी बदलें</div>
-    <div style="margin-bottom:6px;">
-      <input id="zm-prof-name" type="text" placeholder="आपका नाम" value="${meta.name || ""}" style="width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;" />
-    </div>
-    <div style="margin-bottom:8px;">
-      <input id="zm-prof-bio" type="text" placeholder="बायो लिखें..." value="${meta.bio || ""}" style="width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;" />
-    </div>
-    <button id="zm-prof-save" type="button" style="padding:6px 12px;border:none;border-radius:6px;background:#111;color:#fff;cursor:pointer;">प्रोफ़ाइल सेव करें</button>
-    <span id="zm-prof-status" style="margin-left:8px;color:green;"></span>
-  `;
-
-  profileSection.appendChild(box);
-
-  document.getElementById("zm-prof-save").onclick = function () {
-    const next = {
-      name: document.getElementById("zm-prof-name").value.trim(),
-      bio: document.getElementById("zm-prof-bio").value.trim()
-    };
-    saveZmProfileMeta(next);
-    const st = document.getElementById("zm-prof-status");
-    if (st) st.textContent = "सेव हो गया ✓";
-  };
-}
-
-setTimeout(renderZmProfileEditorPanel, 300);
-const ZM_ACTIVITY_KEY = "ziya_mangeram_activity_log_v1";
-
-window.logZmActivity = function (actionText) {
-  if (!actionText) return;
-  try {
-    const raw = localStorage.getItem(ZM_ACTIVITY_KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    const arr = Array.isArray(list) ? list : [];
-    arr.unshift({
-      text: String(actionText),
-      time: new Date().toLocaleString()
-    });
-    localStorage.setItem(ZM_ACTIVITY_KEY, JSON.stringify(arr.slice(0, 30)));
-  } catch (e) {}
-};
-window.resetZmEnhancementData = function () {
-  const keys = [
-    "ziya_mangeram_follow_state_v1",
-    "ziya_mangeram_saved_reels_v1",
-    "ziya_mangeram_story_music_v1",
-    "ziya_mangeram_media_audio_v1",
-    "ziya_mangeram_comments_v1",
-    "ziya_mangeram_hidden_items_v1",
-    "ziya_mangeram_custom_captions_v1",
-    "ziya_mangeram_profile_meta_v1",
-    "ziya_mangeram_activity_log_v1"
-  ];
-  keys.forEach((k) => {
-    try {
-      localStorage.removeItem(k);
-    } catch (e) {}
-  });
-  location.reload();
-};
-const ZM_VIDEO_AI_KEY = "ziya_mangeram_video_ai_v1";
-
-function loadZmVideoAiMap() {
-  try {
-    const raw = localStorage.getItem(ZM_VIDEO_AI_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch (e) {
-    return {};
-  }
-}
-
-function saveZmVideoAiMap(map) {
-  try {
-    localStorage.setItem(ZM_VIDEO_AI_KEY, JSON.stringify(map));
-  } catch (e) {}
-}
-
-function generateLocalAiVideoSuggestions(contextText, userGoal) {
-  const base = String(contextText || "").trim() || "यह शानदार वीडियो";
-  const goal = String(userGoal || "").trim() || "वायरल रील कैप्शन और हुक";
-  const shortTopic = base.split(/\s+/).slice(0, 6).join(" ");
-
-  return {
-    hook: `रुको! "${shortTopic}" के पीछे की यह बात मिस मत करना 👀`,
-    caption: `${shortTopic} — ${goal}। आपको यह कैसा लगा, कमेंट में ज़रूर बताएं! ✨`,
-    hashtags: `#reels #trending #viral #shorts #creator #${shortTopic
-      .replace(/[^\p{L}\p{N}]+/gu, "")
-      .toLowerCase()
-      .slice(0, 14) || "video"}`,
-    audioIdea: "उत्साहवर्धक बीट / ट्रेंडिंग इंस्ट्रूमेंटल या हल्का वॉयसओवर"
-  };
-}
-
-function renderZmVideoAiTools() {
-  const aiMap = loadZmVideoAiMap();
-  const videoElements = document.querySelectorAll("video");
-
-  videoElements.forEach((vid, index) => {
-    const card =
-      vid.closest(".post-card, .feed-card, .reel-card, .reels-card, article") ||
-      vid.parentElement;
-    if (!card) return;
-
-    const vidId =
-      card.getAttribute("data-reel-id") ||
-      card.getAttribute("data-post-id") ||
-      vid.getAttribute("src") ||
-      `zm_video_${index}`;
-
-    let panel = card.querySelector(".zm-video-ai-panel");
-    if (!panel) {
-      panel = document.createElement("div");
-      panel.className = "zm-video-ai-panel";
-      panel.style.cssText =
-        "margin-top:8px;padding:8px;border:1px solid #dcdcdc;border-radius:10px;background:#fcfcff;font-size:12px;";
-      card.appendChild(panel);
-    }
-
-    const saved = aiMap[vidId];
-    panel.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <strong>🤖 वीडियो AI असिस्टेंट</strong>
-        <button type="button" class="zm-ai-gen-btn" style="padding:4px 9px;border:none;border-radius:7px;background:#111;color:#fff;font-size:11px;cursor:pointer;">
-          ${saved ? "दोबारा बनाएं" : "AI आइडिया बनाएं"}
-        </button>
-      </div>
-      <div class="zm-ai-result" style="margin-top:6px;line-height:1.45;color:#222;">
-        ${
-          saved
-            ? `<div><strong>हुक:</strong> ${saved.hook}</div>
-               <div><strong>कैप्शन:</strong> ${saved.caption}</div>
-               <div><strong>ऑडियो सुझाव:</strong> ${saved.audioIdea}</div>
-               <div style="color:#0b57d0;">${saved.hashtags}</div>`
-            : `<span style="color:#666;">इस वीडियो के लिए कैप्शन, हुक, हैशटैग और ऑडियो आइडिया पाने के लिए बटन दबाएं।</span>`
-        }
-      </div>
-    `;
-
-    const genBtn = panel.querySelector(".zm-ai-gen-btn");
-    genBtn.onclick = function (ev) {
-      ev.stopPropagation();
-      const cardText = (card.innerText || "").replace("🤖 वीडियो AI असिस्टेंट", "").trim();
-      const customGoal = prompt(
-        "AI से क्या चाहिए? (जैसे: फनी कैप्शन, मोटिवेशनल हुक, या गाना सुझाव)",
-        "ट्रेंडिंग रील कैप्शन और हुक"
-      );
-      if (customGoal === null) return;
-
-      const generated = generateLocalAiVideoSuggestions(cardText, customGoal);
-      const nextMap = loadZmVideoAiMap();
-      nextMap[vidId] = generated;
-      saveZmVideoAiMap(nextMap);
-
-      if (typeof window.logZmActivity === "function") {
-        window.logZmActivity(`वीडियो (${vidId}) के लिए AI सुझाव तैयार किया`);
-      }
-      renderZmVideoAiTools();
-    };
-  });
-}
-
-setTimeout(renderZmVideoAiTools, 320);
-function renderZmCameraFeature() {
-  if (document.getElementById("zm-camera-box")) return;
-
-  const box = document.createElement("div");
-  box.id = "zm-camera-box";
-  box.style.cssText =
-    "margin:10px 8px;padding:10px;border:1px solid #dcdcdc;border-radius:12px;background:#fff;font-size:12px;";
-
-  box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <strong>📷 ज़ियाग्राम कैमरा</strong>
-      <div style="display:flex;gap:6px;">
-        <button id="zm-cam-open" type="button" style="padding:5px 10px;border:none;border-radius:8px;background:#111;color:#fff;font-size:11px;cursor:pointer;">कैमरा खोलें</button>
-        <button id="zm-cam-snap" type="button" disabled style="padding:5px 10px;border:none;border-radius:8px;background:#0b57d0;color:#fff;font-size:11px;cursor:pointer;opacity:0.6;">फ़ोटो लें</button>
-        <button id="zm-cam-close" type="button" disabled style="padding:5px 10px;border:1px solid #ccc;border-radius:8px;background:#f5f5f5;color:#222;font-size:11px;cursor:pointer;opacity:0.6;">बंद करें</button>
-      </div>
-    </div>
-    <div id="zm-cam-stage" style="display:none;margin-top:8px;">
-      <video id="zm-cam-video" autoplay playsinline style="width:100%;max-height:260px;border-radius:10px;background:#000;object-fit:cover;"></video>
-      <canvas id="zm-cam-canvas" style="display:none;"></canvas>
-      <div id="zm-cam-preview-wrap" style="margin-top:8px;"></div>
-    </div>
-    <div id="zm-cam-status" style="margin-top:6px;color:#555;">कैमरा बंद है। शुरू करने के लिए "कैमरा खोलें" दबाएं।</div>
-  `;
-
-  const target =
-    document.querySelector("main, .main-content, .feed-container, .app-container") ||
-    document.body;
-  target.insertBefore(box, target.firstChild);
-
-  const openBtn = document.getElementById("zm-cam-open");
-  const snapBtn = document.getElementById("zm-cam-snap");
-  const closeBtn = document.getElementById("zm-cam-close");
-  const stage = document.getElementById("zm-cam-stage");
-  const video = document.getElementById("zm-cam-video");
-  const canvas = document.getElementById("zm-cam-canvas");
-  const previewWrap = document.getElementById("zm-cam-preview-wrap");
-  const statusEl = document.getElementById("zm-cam-status");
-
-  let activeStream = null;
-
-  function stopCamera() {
-    if (activeStream) {
-      activeStream.getTracks().forEach((track) => track.stop());
-      activeStream = null;
-    }
-    video.srcObject = null;
-    stage.style.display = "none";
-    snapBtn.disabled = true;
-    snapBtn.style.opacity = "0.6";
-    closeBtn.disabled = true;
-    closeBtn.style.opacity = "0.6";
-    statusEl.textContent = "कैमरा बंद कर दिया गया।";
-  }
-
-  openBtn.onclick = async function () {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      statusEl.textContent = "इस ब्राउज़र या कनेक्शन पर कैमरा उपलब्ध नहीं है।";
-      return;
-    }
-
-    try {
-      stopCamera();
-      statusEl.textContent = "कैमरा अनुमति मांगी जा रही है...";
-      activeStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
-        audio: false
-      });
-      video.srcObject = activeStream;
-      stage.style.display = "block";
-      snapBtn.disabled = false;
-      snapBtn.style.opacity = "1";
-      closeBtn.disabled = false;
-      closeBtn.style.opacity = "1";
-      statusEl.textContent = "कैमरा चालू है ✓";
-      if (typeof window.logZmActivity === "function") {
-        window.logZmActivity("ज़ियाग्राम कैमरा खोला गया");
-      }
-    } catch (err) {
-      statusEl.textContent = "कैमरा नहीं खुल सका (अनुमति दें या जांचें)।";
-    }
-  };
-
-  snapBtn.onclick = function () {
-    if (!activeStream || !video.videoWidth) return;
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-
-    previewWrap.innerHTML = `
-      <div style="font-size:11px;margin-bottom:4px;color:#222;"><strong>खींची गई फ़ोटो:</strong></div>
-      <img src="${dataUrl}" alt="Captured photo" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;border:1px solid #ddd;" />
-    `;
-    statusEl.textContent = "फ़ोटो कैप्चर हो गई ✓";
-    if (typeof window.logZmActivity === "function") {
-      window.logZmActivity("ज़ियाग्राम कैमरे से फ़ोटो ली गई");
-    }
-  };
-
-  closeBtn.onclick = function () {
-    stopCamera();
-  };
-}
-
-setTimeout(renderZmCameraFeature, 340);
-<style>
-  .zm-search-box {
-    flex: 1;
-    min-width: 170px;
-    padding: 7px 10px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    font-size: 14px;
-  }
-  .zm-btn-primary {
-    padding: 7px 11px;
-    border: none;
-    border-radius: 8px;
-    background: #0b57d0;
-    color: #fff;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .zm-btn-secondary {
-    padding: 7px 11px;
-    border: none;
-    border-radius: 8px;
-    background: #e5e7eb;
-    color: #111;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .zm-container {
-    max-width: 680px;
-    margin: 14px auto;
-    padding: 0 12px 60px;
-  }
-  .zm-card,
-  .zm-panel {
-    background: var(--surface, #fff);
-    color: var(--text, #111);
-    border: 1px solid var(--border, #e5e7eb);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 14px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  }
-  .zm-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .badge {
-    font-size: 11px;
-    background: #eef4ff;
-    color: #0b57d0;
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-weight: 600;
-  }
-  .zm-video-ai-panel {
-    margin-top: 10px;
-    padding: 10px;
-    border-radius: 10px;
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
-  }
-  .zm-ai-result {
-    margin-top: 8px;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  .comment-item {
-    font-size: 13px;
-    background: #f9fafb;
-    padding: 6px 9px;
-    border-radius: 7px;
-    margin-top: 6px;
-    border: 1px solid #f1f5f9;
-  }
-  .profile-box input {
-    padding: 6px 9px;
-    border: 1px solid #d1d5db;
-    border-radius: 7px;
-    font-size: 13px;
-  }
-  .zm-container video,
-  .zm-container img.captured-img {
-    width: 100%;
-    max-height: 300px;
-    object-fit: cover;
-    border-radius: 10px;
-    margin-top: 8px;
-    background: #000;
-  }
-</style>
-
-<div id="zmExtraContainer" class="zm-container">
-  <div id="cameraPanel" class="zm-panel panel" style="display:none;">
-    <div class="zm-row row" style="justify-content:space-between;">
-      <strong>ज़ियाग्राम कैमरा</strong>
-      <button id="closeCameraBtn" class="zm-btn-secondary secondary" type="button">बंद करें</button>
-    </div>
-    <video id="cameraVideo" autoplay playsinline muted></video>
-    <div class="zm-row row" style="margin-top:8px;">
-      <button id="snapPhotoBtn" class="zm-btn-primary" type="button">फ़ोटो खींचें और पोस्ट जोड़ें</button>
-    </div>
-    <canvas id="cameraCanvas" style="display:none;"></canvas>
-  </div>
-
-  <div id="profilePanel" class="zm-panel panel profile-box" style="display:none;">
-    <strong>आपकी प्रोफ़ाइल</strong>
-    <div class="zm-row row" style="margin-top:8px;">
-      <input id="profileNameInput" type="text" placeholder="आपका नाम" />
-      <button id="saveProfileBtn" class="zm-btn-primary" type="button">सेव करें</button>
-    </div>
-    <div id="activityLog" style="margin-top:10px;font-size:12px;color:#4b5563;"></div>
-  </div>
-
-  <div id="feedContainer"></div>
-</div>
- <script>
     (function () {
-      const STORAGE_KEY = "ziyagram_state_v1";
-      const ZM_BACKEND_AI_URL = "https://YOUR-BACKEND-URL.onrender.com/api/video-idea";
+      const STATE_KEY = "ziyamangram_unified_state_v1";
+      const AUDIO_KEY = "ziyamangram_media_audio_v1";
+      const BACKEND_AI_URL = ""; // ज़रूरत होने पर अपना बैकएंड URL डालें, जैसे "https://your-server.onrender.com/api/video-idea"
+
+      let currentTab = "home";
+      let cameraStream = null;
+      let aiSuggestionsCache = {};
 
       const defaultState = {
         userName: "ज़िया यूज़र",
+        followers: 120,
+        following: 45,
         activity: ["ज़ियाग्राम लोड हुआ"],
+        stories: [
+          { id: "s1", name: "आपकी स्टोरी", label: "+", music: "" },
+          { id: "s2", name: "रिया", label: "र", music: "लो-फ़ाई बीट #1" },
+          { id: "s3", name: "राम", label: "रा", music: "क्रिएटर वाइब" }
+        ],
         posts: [
           {
             id: "p1",
             author: "रिया",
             tag: "रील • संगीत",
             title: "शाम की धूप और नया रीमिक्स बीट",
-            caption: "आज की छोटी सी रील—कैसा लगा हुक और म्यूज़िक?",
+            caption: "आज की छोटी सी पोस्ट—कैसा लगा हुक और म्यूज़िक?",
             audio: "ट्रेंडिंग लो-फ़ाई बीट #1",
             image: "",
             likes: 12,
-            comments: ["बहुत बढ़िया रील है!"]
+            comments: ["बहुत बढ़िया पोस्ट है!"]
           },
           {
             id: "p2",
@@ -2847,21 +264,51 @@ setTimeout(renderZmCameraFeature, 340);
             likes: 8,
             comments: ["काम की टिप शेयर करने के लिए धन्यवाद।"]
           }
-        ]
+        ],
+        reels: [
+          {
+            id: "r1",
+            creator: "रिया",
+            title: "सनसेट वॉक रील",
+            caption: "शाम की हल्की हवा और शांत माहौल।",
+            audio: "सॉफ़्ट पियानो लूप",
+            likes: 24
+          },
+          {
+            id: "r2",
+            creator: "राम",
+            title: "मोबाइल एडिटिंग ट्रिक",
+            caption: "बिना महंगे टूल के साफ़ फ्रेम कैसे बनाएं।",
+            audio: "एनर्जेटिक बीट",
+            likes: 19
+          }
+        ],
+        savedReelIds: []
       };
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(defaultState);
+          const raw = localStorage.getItem(STATE_KEY);
+          if (!raw) return cloneDefault();
           const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return cloneDefault();
+          const base = cloneDefault();
           return {
-            userName: parsed.userName || defaultState.userName,
-            activity: Array.isArray(parsed.activity) ? parsed.activity : defaultState.activity,
-            posts: Array.isArray(parsed.posts) && parsed.posts.length ? parsed.posts : defaultState.posts
+            userName: parsed.userName ? String(parsed.userName) : base.userName,
+            followers: Number.isFinite(Number(parsed.followers)) ? Number(parsed.followers) : base.followers,
+            following: Number.isFinite(Number(parsed.following)) ? Number(parsed.following) : base.following,
+            activity: Array.isArray(parsed.activity) ? parsed.activity.slice(0, 20) : base.activity,
+            stories: Array.isArray(parsed.stories) && parsed.stories.length ? parsed.stories : base.stories,
+            posts: Array.isArray(parsed.posts) && parsed.posts.length ? parsed.posts : base.posts,
+            reels: Array.isArray(parsed.reels) && parsed.reels.length ? parsed.reels : base.reels,
+            savedReelIds: Array.isArray(parsed.savedReelIds) ? parsed.savedReelIds : base.savedReelIds
           };
-        } catch (_) {
-          return structuredClone(defaultState);
+        } catch (e) {
+          return cloneDefault();
         }
       }
 
@@ -2869,339 +316,279 @@ setTimeout(renderZmCameraFeature, 340);
 
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_) {}
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        } catch (e) {}
       }
 
-      window.logZmActivity = function (msg) {
-        state.activity.unshift(`${new Date().toLocaleTimeString("hi-IN")} - ${msg}`);
-        state.activity = state.activity.slice(0, 15);
-        saveState();
-        renderActivity();
-      };
+      function loadAudioMap() {
+        try {
+          const raw = localStorage.getItem(AUDIO_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
 
-      function renderActivity() {
-        const logEl = document.getElementById("activityLog");
-        if (!logEl) return;
-        logEl.innerHTML = state.activity.map((item) => `<div>• ${item}</div>`).join("");
+      function saveAudioMap(map) {
+        try {
+          localStorage.setItem(AUDIO_KEY, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      function logActivity(message) {
+        if (!Array.isArray(state.activity)) state.activity = [];
+        const timeStr = new Date().toLocaleTimeString("hi-IN");
+        state.activity.unshift(`${timeStr} - ${String(message || "")}`);
+        state.activity = state.activity.slice(0, 20);
+        saveState();
+      }
+
+      function setMediaTrack(mediaId, trackObj) {
+        const id = String(mediaId || "").trim();
+        if (!id) return;
+        const map = loadAudioMap();
+        if (!trackObj || !trackObj.title) {
+          delete map[id];
+        } else {
+          map[id] = {
+            title: String(trackObj.title).trim(),
+            url: String(trackObj.url || "").trim()
+          };
+        }
+        saveAudioMap(map);
+        logActivity(`ऑडियो अपडेट हुआ (${id})`);
+        renderCurrentTab();
+      }
+
+      function promptMediaTrack(mediaId, currentTitle, currentUrl) {
+        const title = prompt("गाने या ऑडियो का नाम लिखें (हटाने के लिए खाली छोड़ें):", currentTitle || "");
+        if (title === null) return;
+        const trimmed = title.trim();
+        if (!trimmed) {
+          setMediaTrack(mediaId, null);
+          return;
+        }
+        const url = prompt("ऑडियो लिंक (.mp3 / URL) है तो डालें (वैकल्पिक):", currentUrl || "");
+        setMediaTrack(mediaId, {
+          title: trimmed,
+          url: url ? url.trim() : ""
+        });
+      }
+
+      function promptStoryMusic(storyId) {
+        if (!Array.isArray(state.stories)) return;
+        const story = state.stories.find((s) => s && s.id === storyId);
+        if (!story) return;
+        const picked = prompt(`${story.name} की स्टोरी के लिए गाना/ऑडियो लिखें:`, story.music || "");
+        if (picked === null) return;
+        story.music = picked.trim();
+        saveState();
+        logActivity(`स्टोरी म्यूज़िक बदला: ${story.name}`);
+        renderStories();
+      }
+
+      function renderStories() {
+        const bar = document.getElementById("zmStoriesBar");
+        if (!bar) return;
+        if (!Array.isArray(state.stories) || !state.stories.length) {
+          bar.innerHTML = `<div style="font-size:12px;color:#6b7280;">कोई स्टोरी उपलब्ध नहीं है।</div>`;
+          return;
+        }
+        bar.innerHTML = state.stories
+          .map((s) => {
+            const safeId = String(s.id || "");
+            const safeName = String(s.name || "स्टोरी");
+            const safeLabel = String(s.label || safeName.slice(0, 1) || "•");
+            const safeMusic = s.music ? `♪ ${String(s.music)}` : "♪ गाना जोड़ें";
+            return `
+              <div class="story-col" onclick="window.zmPromptStoryMusic('${safeId.replace(/'/g, "\\'")}')">
+                <div class="story-avatar">${safeLabel}</div>
+                <div>${safeName}</div>
+                <div class="story-music-tag">${safeMusic}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function sanitizeHashtagWord(text) {
+        const cleaned = String(text || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9\u0900-\u097f]+/gi, "")
+          .slice(0, 14);
+        return cleaned || "ziyagram";
       }
 
       function generateLocalIdea(topic, goal) {
-        const clean = topic.slice(0, 80) || "नया वीडियो";
+        const cleanTopic = String(topic || "नया वीडियो").trim().slice(0, 80) || "नया वीडियो";
+        const cleanGoal = String(goal || "कैप्शन, हुक और हैशटैग").trim() || "कैप्शन, हुक और हैशटैग";
+        const tagWord = sanitizeHashtagWord(cleanTopic);
         return [
-          `हुक (0-3s): "${clean}" — इसे मिस मत करना!`,
-          `उद्देश्य (${goal || "कैप्शन व हैशटैग"}): सरल भाषा में मुख्य बात रखें और अंत में सवाल पूछें।`,
-          `ऑडियो सुझाव: हल्का बैकग्राउंड बीट रखें ताकि आवाज़ साफ़ सुनाई दे।`,
-          `हैशटैग: #ज़ियाग्राम #रील्स #क्रिएटर #हिंदी`
+          `हुक (0-3s): "${cleanTopic}" — इसे मिस मत करें!`,
+          `उद्देश्य (${cleanGoal}): सरल और सीधा संदेश रखें ताकि दर्शक अंत तक जुड़े रहें।`,
+          `ऑडियो सुझाव: हल्की बीट या स्पष्ट वॉइसओवर रखें।`,
+          `हैशटैग: #ज़ियाग्राम #रील्स #क्रिएटर #${tagWord}`
         ].join("\n");
       }
 
       async function fetchAiIdeaFromBackend(topic, goal) {
-        if (!ZM_BACKEND_AI_URL || ZM_BACKEND_AI_URL.includes("YOUR-BACKEND-URL")) {
-          throw new Error("बैकएंड सर्वर URL अभी सेट नहीं किया गया है।");
+        if (!BACKEND_AI_URL) {
+          return generateLocalIdea(topic, goal);
         }
-        const res = await fetch(ZM_BACKEND_AI_URL, {
+        const res = await fetch(BACKEND_AI_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic: String(topic || "").trim(), goal: String(goal || "").trim() })
+          body: JSON.stringify({
+            topic: String(topic || "").trim(),
+            goal: String(goal || "").trim()
+          })
         });
-        if (!res.ok) throw new Error("सर्वर से जवाब नहीं मिल सका।");
-        const data = await res.json();
-        return data && data.result ? String(data.result) : "कोई सुझाव नहीं मिला।";
-      }
-
-      window.attachZmBackendAiToCards = function () {
-        const panels = document.querySelectorAll(".zm-video-ai-panel");
-        panels.forEach((panel, idx) => {
-          if (panel.querySelector(".zm-backend-ai-btn")) return;
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "zm-backend-ai-btn";
-          btn.textContent = "🌐 सर्वर AI";
-          btn.style.cssText =
-            "margin-left:6px;padding:4px 9px;border:none;border-radius:7px;background:#0b57d0;color:#fff;font-size:11px;cursor:pointer;";
-
-          const headerRow = panel.firstElementChild;
-          if (headerRow) headerRow.appendChild(btn);
-          else panel.prepend(btn);
-
-          btn.onclick = async function (ev) {
-            ev.stopPropagation();
-            const card = panel.closest(".post-card") || panel.parentElement;
-            const rawText = card ? (card.innerText || "") : `वीडियो ${idx + 1}`;
-            const cleanTopic = rawText
-              .replace(/🤖 वीडियो AI असिस्टेंट|🌐 सर्वर AI|AI आइडिया बनाएं|दोबारा बनाएं/g, "")
-              .trim()
-              .slice(0, 300);
-
-            const goal = prompt("सर्वर AI से क्या चाहिए?", "वायरल कैप्शन, हुक और हैशटैग");
-            if (goal === null) return;
-
-            const resultBox = panel.querySelector(".zm-ai-result");
-            if (resultBox) {
-              resultBox.innerHTML = `<span style="color:#555;">सर्वर AI से सुझाव लाया जा रहा है...</span>`;
-            }
-
-            try {
-              const aiText = await fetchAiIdeaFromBackend(cleanTopic, goal);
-              if (resultBox) {
-                resultBox.innerHTML = `<div style="white-space:pre-line;color:#111;">${aiText}</div>`;
-              }
-              window.logZmActivity("सर्वर AI से वीडियो सुझाव लिया गया");
-            } catch (err) {
-              if (resultBox) {
-                resultBox.innerHTML = `<span style="color:#b00020;">${err.message || "सर्वर AI अभी उपलब्ध नहीं है।"}</span>`;
-              }
-            }
-          };
-        });
-      };
-
-      function renderFeed() {
-        const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-        const feedEl = document.getElementById("feedContainer");
-        const filtered = state.posts.filter((p) => {
-          if (!query) return true;
-          return (
-            p.title.toLowerCase().includes(query) ||
-            p.caption.toLowerCase().includes(query) ||
-            p.author.toLowerCase().includes(query) ||
-            p.tag.toLowerCase().includes(query)
-          );
-        });
-
-        feedEl.innerHTML = filtered
-          .map(
-            (post) => `
-          <div class="card post-card" data-id="${post.id}">
-            <div class="row" style="justify-content:space-between;">
-              <div><strong>${post.author}</strong> <span class="badge">${post.tag}</span></div>
-              <span style="font-size:12px;color:#6b7280;">ऑडियो: ${post.audio}</span>
-            </div>
-            <h3 style="margin:8px 0 4px;font-size:16px;">${post.title}</h3>
-            <p style="margin:0 0 8px;font-size:14px;color:#374151;">${post.caption}</p>
-            ${post.image ? `<img class="captured-img" src="${post.image}" alt="कैप्चर फ़ोटो" />` : ""}
-
-            <div class="row" style="margin-top:8px;">
-              <button type="button" class="secondary like-btn" data-id="${post.id}">👍 लाइक (${post.likes})</button>
-              <input type="text" class="comment-input" data-id="${post.id}" placeholder="कमेंट लिखें..." style="flex:1;min-width:140px;padding:6px 9px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;" />
-              <button type="button" class="comment-btn" data-id="${post.id}">भेजें</button>
-            </div>
-
-            <div class="comments-list">
-              ${post.comments.map((c) => `<div class="comment-item">${c}</div>`).join("")}
-            </div>
-
-            <div class="zm-video-ai-panel">
-              <div class="row" style="justify-content:space-between;">
-                <strong style="font-size:13px;">🤖 वीडियो AI असिस्टेंट</strong>
-                <div>
-                  <button type="button" class="local-ai-btn" data-id="${post.id}" style="padding:4px 9px;font-size:11px;">AI आइडिया बनाएं</button>
-                </div>
-              </div>
-              <div class="zm-ai-result" id="ai-res-${post.id}"></div>
-            </div>
-          </div>`
-          )
-          .join("");
-
-        feedEl.querySelectorAll(".like-btn").forEach((btn) => {
-          btn.onclick = () => {
-            const p = state.posts.find((x) => x.id === btn.dataset.id);
-            if (!p) return;
-            p.likes += 1;
-            saveState();
-            window.logZmActivity(`${p.title} को लाइक किया`);
-            renderFeed();
-          };
-        });
-
-        feedEl.querySelectorAll(".comment-btn").forEach((btn) => {
-          btn.onclick = () => {
-            const input = feedEl.querySelector(`.comment-input[data-id="${btn.dataset.id}"]`);
-            const text = (input && input.value || "").trim();
-            if (!text) return;
-            const p = state.posts.find((x) => x.id === btn.dataset.id);
-            if (!p) return;
-            p.comments.push(`${state.userName}: ${text}`);
-            saveState();
-            window.logZmActivity(`कमेंट जोड़ा: ${text.slice(0, 30)}`);
-            renderFeed();
-          };
-        });
-
-        feedEl.querySelectorAll(".local-ai-btn").forEach((btn) => {
-          btn.onclick = () => {
-            const p = state.posts.find((x) => x.id === btn.dataset.id);
-            const box = document.getElementById(`ai-res-${btn.dataset.id}`);
-            if (!p || !box) return;
-            box.innerHTML = `<div style="white-space:pre-line;color:#111;">${generateLocalIdea(`${p.title} - ${p.caption}`, "हुक और कैप्शन")}</div>`;
-            window.logZmActivity(`लोकल AI आइडिया बनाया: ${p.title}`);
-          };
-        });
-
-        window.attachZmBackendAiToCards();
-      }
-
-      let streamRef = null;
-      const cameraPanel = document.getElementById("cameraPanel");
-      const videoEl = document.getElementById("cameraVideo");
-
-      <style>
-  .zm-search-box {
-    flex: 1;
-    min-width: 170px;
-    padding: 7px 10px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    font-size: 14px;
-  }
-  .zm-btn-primary {
-    padding: 7px 11px;
-    border: none;
-    border-radius: 8px;
-    background: #0b57d0;
-    color: #fff;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .zm-btn-secondary {
-    padding: 7px 11px;
-    border: none;
-    border-radius: 8px;
-    background: #e5e7eb;
-    color: #111;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .zm-container {
-    max-width: 680px;
-    margin: 14px auto;
-    padding: 0 12px 60px;
-  }
-  .zm-card,
-  .zm-panel {
-    background: var(--surface, #fff);
-    color: var(--text, #111);
-    border: 1px solid var(--border, #e5e7eb);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 14px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  }
-  .zm-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .badge {
-    font-size: 11px;
-    background: #eef4ff;
-    color: #0b57d0;
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-weight: 600;
-  }
-  .zm-video-ai-panel {
-    margin-top: 10px;
-    padding: 10px;
-    border-radius: 10px;
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
-  }
-  .zm-ai-result {
-    margin-top: 8px;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  .comment-item {
-    font-size: 13px;
-    background: #f9fafb;
-    padding: 6px 9px;
-    border-radius: 7px;
-    margin-top: 6px;
-    border: 1px solid #f1f5f9;
-  }
-  .profile-box input {
-    padding: 6px 9px;
-    border: 1px solid #d1d5db;
-    border-radius: 7px;
-    font-size: 13px;
-  }
-  .zm-container video,
-  .zm-container img.captured-img {
-    width: 100%;
-    max-height: 300px;
-    object-fit: cover;
-    border-radius: 10px;
-    margin-top: 8px;
-    background: #000;
-  }
-</style>
-
-<div id="zmExtraContainer" class="zm-container">
-  <div id="cameraPanel" class="zm-panel panel" style="display:none;">
-    <div class="zm-row row" style="justify-content:space-between;">
-      <strong>ज़ियाग्राम कैमरा</strong>
-      <button id="closeCameraBtn" class="zm-btn-secondary secondary" type="button">बंद करें</button>
-    </div>
-    <video id="cameraVideo" autoplay playsinline muted></video>
-    <div class="zm-row row" style="margin-top:8px;">
-      <button id="snapPhotoBtn" class="zm-btn-primary" type="button">फ़ोटो खींचें और पोस्ट जोड़ें</button>
-    </div>
-    <canvas id="cameraCanvas" style="display:none;"></canvas>
-  </div>
-
-  <div id="profilePanel" class="zm-panel panel profile-box" style="display:none;">
-    <strong>आपकी प्रोफ़ाइल</strong>
-    <div class="zm-row row" style="margin-top:8px;">
-      <input id="profileNameInput" type="text" placeholder="आपका नाम" />
-      <button id="saveProfileBtn" class="zm-btn-primary" type="button">सेव करें</button>
-    </div>
-    <div id="activityLog" style="margin-top:10px;font-size:12px;color:#4b5563;"></div>
-  </div>
-
-  <div id="feedContainer"></div>
-</div>
-
-let streamRef = null;
-const cameraPanel = document.getElementById("cameraPanel");
-const videoEl = document.getElementById("cameraVideo");
-
-  const openCamBtn = document.getElementById("openCameraBtn");
-if (openCamBtn) {
-  openCamBtn.onclick = async () => {
-    cameraPanel.style.display = "block";
-    try {
-      streamRef = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-      videoEl.srcObject = streamRef;
-      window.logZmActivity("ज़ियाग्राम कैमरा खोला गया");
-    } catch (_) {
-      window.logZmActivity("कैमरा अनुमति नहीं मिली या उपलब्ध नहीं है");
-    }
-  };
-}
-    document.getElementById("closeCameraBtn").onclick = () => {
-        if (streamRef) {
-          streamRef.getTracks().forEach((t) => t.stop());
-          streamRef = null;
+        if (!res.ok) {
+          throw new Error("सर्वर AI से उत्तर नहीं मिल सका।");
         }
-        cameraPanel.style.display = "none";
-      };
+        const data = await res.json();
+        return data && data.result ? String(data.result) : generateLocalIdea(topic, goal);
+      }
 
-      document.getElementById("snapPhotoBtn").onclick = () => {
-        if (!videoEl.videoWidth) return;
-        const canvas = document.getElementById("cameraCanvas");
-        canvas.width = videoEl.videoWidth;
-        canvas.height = videoEl.videoHeight;
-        canvas.getContext("2d").drawImage(videoEl, 0, 0);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+      async function runPostAiIdea(postId) {
+        if (!Array.isArray(state.posts)) return;
+        const post = state.posts.find((p) => p && p.id === postId);
+        if (!post) return;
+        const topic = `${post.title || ""} - ${post.caption || ""}`.trim();
+        const goal = prompt("AI से क्या चाहिए?", "हुक, कैप्शन और हैशटैग");
+        if (goal === null) return;
 
-        state.posts.unshift({
-          id: "p_" + Date.now(),
-          author: state.userName,
+        const box = document.getElementById(`zm-ai-box-${postId}`);
+        if (box) {
+          box.textContent = "AI सुझाव तैयार किया जा रहा है...";
+        }
+
+        try {
+          const text = await fetchAiIdeaFromBackend(topic, goal);
+          aiSuggestionsCache[postId] = text;
+          if (box) box.textContent = text;
+          logActivity(`पोस्ट के लिए AI आइडिया बना: ${post.title || postId}`);
+        } catch (err) {
+          const fallback = generateLocalIdea(topic, goal);
+          aiSuggestionsCache[postId] = fallback;
+          if (box) box.textContent = `${fallback}\n\n(नोट: ${err && err.message ? err.message : "लोकल मोड उपयोग किया गया"})`;
+        }
+      }
+
+      function likePost(postId) {
+        if (!Array.isArray(state.posts)) return;
+        const post = state.posts.find((p) => p && p.id === postId);
+        if (!post) return;
+        post.likes = Number(post.likes || 0) + 1;
+        saveState();
+        logActivity(`पोस्ट लाइक की गई: ${post.title || postId}`);
+        renderFeed();
+      }
+
+      function addComment(postId) {
+        if (!Array.isArray(state.posts)) return;
+        const post = state.posts.find((p) => p && p.id === postId);
+        if (!post) return;
+        const input = document.getElementById(`zm-comment-input-${postId}`);
+        const text = input && input.value ? input.value.trim() : "";
+        if (!text) return;
+        if (!Array.isArray(post.comments)) post.comments = [];
+        post.comments.push(`${state.userName}: ${text}`);
+        saveState();
+        logActivity(`कमेंट जोड़ा गया: ${text.slice(0, 30)}`);
+        renderFeed();
+      }
+
+      function followUser() {
+        state.following = Number(state.following || 0) + 1;
+        saveState();
+        logActivity("नया क्रिएटर फ़ॉलो किया गया");
+        renderFeed();
+      }
+
+      function toggleSaveReel(reelId) {
+        if (!Array.isArray(state.savedReelIds)) state.savedReelIds = [];
+        const idx = state.savedReelIds.indexOf(reelId);
+        if (idx >= 0) {
+          state.savedReelIds.splice(idx, 1);
+          logActivity(`रील सेव सूची से हटाई गई (${reelId})`);
+        } else {
+          state.savedReelIds.push(reelId);
+          logActivity(`रील सेव की गई (${reelId})`);
+        }
+        saveState();
+        renderCurrentTab();
+      }
+
+      function stopCamera() {
+        if (cameraStream && typeof cameraStream.getTracks === "function") {
+          cameraStream.getTracks().forEach((track) => track.stop());
+        }
+        cameraStream = null;
+        const videoEl = document.getElementById("zmCameraVideo");
+        if (videoEl) {
+          videoEl.srcObject = null;
+          videoEl.style.display = "none";
+        }
+        const snapBtn = document.getElementById("zmSnapBtn");
+        const closeBtn = document.getElementById("zmCloseCamBtn");
+        if (snapBtn) snapBtn.disabled = true;
+        if (closeBtn) closeBtn.disabled = true;
+      }
+
+      async function openCamera() {
+        const statusEl = document.getElementById("zmCamStatus");
+        const videoEl = document.getElementById("zmCameraVideo");
+        const snapBtn = document.getElementById("zmSnapBtn");
+        const closeBtn = document.getElementById("zmCloseCamBtn");
+
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+          if (statusEl) statusEl.textContent = "इस ब्राउज़र या कनेक्शन पर कैमरा उपलब्ध नहीं है।";
+          return;
+        }
+
+        try {
+          stopCamera();
+          if (statusEl) statusEl.textContent = "कैमरा अनुमति मांगी जा रही है...";
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment" },
+            audio: false
+          });
+          if (videoEl) {
+            videoEl.srcObject = cameraStream;
+            videoEl.style.display = "block";
+            await videoEl.play().catch(() => {});
+          }
+          if (snapBtn) snapBtn.disabled = false;
+          if (closeBtn) closeBtn.disabled = false;
+          if (statusEl) statusEl.textContent = "कैमरा चालू है।";
+          logActivity("ज़ियाग्राम कैमरा खोला गया");
+        } catch (err) {
+          if (statusEl) statusEl.textContent = "कैमरा नहीं खुल सका (अनुमति दें या HTTPS/localhost जांचें)।";
+          logActivity("कैमरा अनुमति नहीं मिली या उपलब्ध नहीं है");
+        }
+      }
+
+      function snapPhotoToFeed() {
+        const videoEl = document.getElementById("zmCameraVideo");
+        const canvasEl = document.getElementById("zmCameraCanvas");
+        const statusEl = document.getElementById("zmCamStatus");
+        if (!videoEl || !canvasEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+          if (statusEl) statusEl.textContent = "फ़ोटो लेने से पहले कैमरा फ़्रेम तैयार होने दें।";
+          return;
+        }
+        canvasEl.width = videoEl.videoWidth;
+        canvasEl.height = videoEl.videoHeight;
+        const ctx = canvasEl.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+        const dataUrl = canvasEl.toDataURL("image/jpeg", 0.75);
+
+        const newPost = {
+          id: `p_${Date.now()}`,
+          author: state.userName || "ज़िया यूज़र",
           tag: "कैमरा पोस्ट",
           title: "लाइव कैमरे से ली गई फ़ोटो",
           caption: "ज़ियाग्राम कैमरे से तुरंत जोड़ी गई पोस्ट।",
@@ -3209,33 +596,309 @@ if (openCamBtn) {
           image: dataUrl,
           likes: 1,
           comments: []
-        });
+        };
+
+        if (!Array.isArray(state.posts)) state.posts = [];
+        state.posts.unshift(newPost);
         saveState();
-        window.logZmActivity("कैमरे से नई पोस्ट जोड़ी गई");
+        logActivity("कैमरे से नई पोस्ट जोड़ी गई");
+        if (statusEl) statusEl.textContent = "फ़ोटो कैप्चर होकर फ़ीड में जुड़ गई है।";
+        stopCamera();
         renderFeed();
+      }
+
+      function renderCameraBoxHtml() {
+        return `
+          <div class="panel" id="zmCameraCard">
+            <div class="row-between">
+              <strong>ज़ियाग्राम कैमरा</strong>
+              <div class="row">
+                <button id="zmOpenCamBtn" class="btn-primary btn-mini" type="button">कैमरा खोलें</button>
+                <button id="zmSnapBtn" class="btn-secondary btn-mini" type="button" disabled>फ़ोटो लें और पोस्ट करें</button>
+                <button id="zmCloseCamBtn" class="btn-secondary btn-mini" type="button" disabled>बंद करें</button>
+              </div>
+            </div>
+            <video id="zmCameraVideo" class="captured-img" autoplay playsinline muted style="display:none;"></video>
+            <canvas id="zmCameraCanvas" style="display:none;"></canvas>
+            <div id="zmCamStatus" style="margin-top:6px;font-size:12px;color:#6b7280;">कैमरा बंद है।</div>
+          </div>
+        `;
+      }
+
+      function bindCameraEvents() {
+        const openBtn = document.getElementById("zmOpenCamBtn");
+        const snapBtn = document.getElementById("zmSnapBtn");
+        const closeBtn = document.getElementById("zmCloseCamBtn");
+        if (openBtn) openBtn.onclick = openCamera;
+        if (snapBtn) snapBtn.onclick = snapPhotoToFeed;
+        if (closeBtn) closeBtn.onclick = stopCamera;
+      }
+
+      function renderFeed() {
+        const mainArea = document.getElementById("main-area");
+        const searchEl = document.getElementById("zmSearchInput");
+        if (!mainArea) return;
+
+        const query = searchEl && searchEl.value ? searchEl.value.trim().toLowerCase() : "";
+        const audioMap = loadAudioMap();
+        const posts = Array.isArray(state.posts) ? state.posts : [];
+
+        const filtered = posts.filter((p) => {
+          if (!p) return false;
+          if (!query) return true;
+          const customAudio = audioMap[p.id] && audioMap[p.id].title ? audioMap[p.id].title : "";
+          const haystack = `${p.title || ""} ${p.caption || ""} ${p.author || ""} ${p.tag || ""} ${p.audio || ""} ${customAudio}`.toLowerCase();
+          return haystack.includes(query);
+        });
+
+        const postsHtml = filtered.length
+          ? filtered
+              .map((post) => {
+                const postId = String(post.id || "");
+                const customAudioObj = audioMap[postId];
+                const activeAudioTitle = customAudioObj && customAudioObj.title ? customAudioObj.title : (post.audio || "डिफ़ॉल्ट ऑडियो");
+                const comments = Array.isArray(post.comments) ? post.comments : [];
+                const cachedAi = aiSuggestionsCache[postId] || "";
+
+                return `
+                  <article class="card post-card" data-post-id="${postId}">
+                    <div class="row-between">
+                      <div class="row">
+                        <strong>${post.author || "यूज़र"}</strong>
+                        <span class="badge">${post.tag || "पोस्ट"}</span>
+                        <button type="button" class="btn-secondary btn-mini" onclick="window.zmFollowUser()">फ़ॉलो करें</button>
+                      </div>
+                      <div class="row">
+                        <span style="font-size:12px;color:#6b7280;">♪ ${activeAudioTitle}</span>
+                        <button
+                          type="button"
+                          class="btn-secondary btn-mini"
+                          title="गाना बदलें"
+                          onclick="window.zmPromptMediaTrack('${postId.replace(/'/g, "\\'")}', '${String(activeAudioTitle).replace(/'/g, "\\'")}', '${customAudioObj && customAudioObj.url ? String(customAudioObj.url).replace(/'/g, "\\'") : ""}')"
+                        >♪ गाना बदलें</button>
+                      </div>
+                    </div>
+
+                    <h3 style="margin:8px 0 4px;font-size:16px;">${post.title || ""}</h3>
+                    <p style="margin:0 0 8px;font-size:14px;color:#374151;">${post.caption || ""}</p>
+                    ${post.image ? `<img class="captured-img" src="${post.image}" alt="पोस्ट फ़ोटो" />` : ""}
+
+                    <div class="row" style="margin-top:10px;">
+                      <button type="button" class="btn-secondary btn-mini" onclick="window.zmLikePost('${postId.replace(/'/g, "\\'")}')">
+                        लाइक (${Number(post.likes || 0)})
+                      </button>
+                      <input
+                        id="zm-comment-input-${postId}"
+                        type="text"
+                        placeholder="कमेंट लिखें..."
+                        style="flex:1;min-width:140px;padding:6px 9px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;"
+                      />
+                      <button type="button" class="btn-primary btn-mini" onclick="window.zmAddComment('${postId.replace(/'/g, "\\'")}')">
+                        भेजें
+                      </button>
+                    </div>
+
+                    <div style="margin-top:6px;">
+                      ${comments.map((c) => `<div class="comment-item">${c}</div>`).join("")}
+                    </div>
+
+                    <div class="ai-panel">
+                      <div class="row-between">
+                        <strong style="font-size:12px;">वीडियो / पोस्ट AI असिस्टेंट</strong>
+                        <button type="button" class="btn-primary btn-mini" onclick="window.zmRunPostAiIdea('${postId.replace(/'/g, "\\'")}')">
+                          AI आइडिया बनाएं
+                        </button>
+                      </div>
+                      <div id="zm-ai-box-${postId}" class="ai-result">${cachedAi || "हुक, कैप्शन और हैशटैग के लिए बटन दबाएं।"}</div>
+                    </div>
+                  </article>
+                `;
+              })
+              .join("")
+          : `<div class="card">खोज से मेल खाती कोई पोस्ट नहीं मिली।</div>`;
+
+        mainArea.innerHTML = renderCameraBoxHtml() + postsHtml;
+        bindCameraEvents();
+      }
+
+      function renderReels() {
+        stopCamera();
+        const mainArea = document.getElementById("main-area");
+        if (!mainArea) return;
+
+        const reels = Array.isArray(state.reels) ? state.reels : [];
+        const savedIds = Array.isArray(state.savedReelIds) ? state.savedReelIds : [];
+
+        mainArea.innerHTML = reels
+          .map((reel) => {
+            const id = String(reel.id || "");
+            const isSaved = savedIds.includes(id);
+            return `
+              <div class="card">
+                <div class="row-between">
+                  <div>
+                    <strong>${reel.creator || "क्रिएटर"}</strong>
+                    <span class="badge">रील</span>
+                  </div>
+                  <button type="button" class="${isSaved ? "btn-primary" : "btn-secondary"} btn-mini" onclick="window.zmToggleSaveReel('${id.replace(/'/g, "\\'")}')">
+                    ${isSaved ? "सेव्ड ✓" : "रील सेव करें"}
+                  </button>
+                </div>
+                <h3 style="margin:8px 0 4px;font-size:16px;">${reel.title || ""}</h3>
+                <p style="margin:0 0 6px;font-size:14px;color:#374151;">${reel.caption || ""}</p>
+                <div style="font-size:12px;color:#6b7280;">♪ ${reel.audio || "ऑडियो"} • ♥ ${Number(reel.likes || 0)}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderExplore() {
+        stopCamera();
+        const mainArea = document.getElementById("main-area");
+        if (!mainArea) return;
+
+        const postsCount = Array.isArray(state.posts) ? state.posts.length : 0;
+        const reelsCount = Array.isArray(state.reels) ? state.reels.length : 0;
+        const savedCount = Array.isArray(state.savedReelIds) ? state.savedReelIds.length : 0;
+
+        mainArea.innerHTML = `
+          <div class="card">
+            <h3 style="margin:0 0 8px;">एक्सप्लोर</h3>
+            <p style="margin:0 0 10px;font-size:14px;color:#374151;">ज़ियाग्राम कम्युनिटी और क्रिएटर अपडेट्स।</p>
+            <div class="row">
+              <span class="badge">पोस्ट्स: ${postsCount}</span>
+              <span class="badge">रील्स: ${reelsCount}</span>
+              <span class="badge">सेव्ड रील्स: ${savedCount}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderProfile() {
+        stopCamera();
+        const mainArea = document.getElementById("main-area");
+        if (!mainArea) return;
+
+        const reels = Array.isArray(state.reels) ? state.reels : [];
+        const savedIds = Array.isArray(state.savedReelIds) ? state.savedReelIds : [];
+        const savedReels = reels.filter((r) => r && savedIds.includes(String(r.id || "")));
+        const activityList = Array.isArray(state.activity) ? state.activity : [];
+
+        const savedReelsHtml = savedReels.length
+          ? savedReels
+              .map(
+                (r) => `
+                <div class="comment-item row-between">
+                  <div>
+                    <strong>${r.title || "रील"}</strong>
+                    <div style="font-size:12px;color:#6b7280;">${r.creator || ""} • ♪ ${r.audio || ""}</div>
+                  </div>
+                  <button type="button" class="btn-secondary btn-mini" onclick="window.zmToggleSaveReel('${String(r.id || "").replace(/'/g, "\\'")}')">
+                    हटाएं
+                  </button>
+                </div>
+              `
+              )
+              .join("")
+          : `<div style="font-size:13px;color:#6b7280;">अभी कोई रील सेव नहीं की गई है।</div>`;
+
+        const activityHtml = activityList.length
+          ? activityList.map((item) => `<div class="comment-item">${item}</div>`).join("")
+          : `<div style="font-size:13px;color:#6b7280;">कोई गतिविधि दर्ज नहीं है।</div>`;
+
+        mainArea.innerHTML = `
+          <div class="card">
+            <h3 style="margin:0 0 8px;">प्रोफ़ाइल</h3>
+            <div class="row" style="margin-bottom:10px;">
+              <span class="badge">फ़ॉलोअर्स: ${Number(state.followers || 0)}</span>
+              <span class="badge">फ़ॉलोइंग: ${Number(state.following || 0)}</span>
+            </div>
+            <div class="row">
+              <input id="zmProfileNameInput" type="text" value="${String(state.userName || "").replace(/"/g, "&quot;")}" placeholder="आपका नाम" style="flex:1;min-width:160px;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;" />
+              <button id="zmSaveProfileBtn" class="btn-primary" type="button">नाम सेव करें</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4 style="margin:0 0 8px;">सेव्ड रील्स (${savedReels.length})</h4>
+            ${savedReelsHtml}
+          </div>
+
+          <div class="card">
+            <h4 style="margin:0 0 8px;">एक्टिविटी लॉग</h4>
+            ${activityHtml}
+          </div>
+        `;
+
+        const saveBtn = document.getElementById("zmSaveProfileBtn");
+        const nameInput = document.getElementById("zmProfileNameInput");
+        if (saveBtn && nameInput) {
+          saveBtn.onclick = function () {
+            const val = (nameInput.value || "").trim();
+            if (!val) return;
+            state.userName = val;
+            saveState();
+            logActivity(`प्रोफ़ाइल नाम बदलकर "${val}" किया गया`);
+            renderProfile();
+          };
+        }
+      }
+
+      function updateNavState() {
+        document.querySelectorAll(".bottom-nav button[data-tab]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === currentTab);
+        });
+      }
+
+      function renderCurrentTab() {
+        updateNavState();
+        renderStories();
+        if (currentTab === "reels") {
+          renderReels();
+        } else if (currentTab === "explore") {
+          renderExplore();
+        } else if (currentTab === "profile") {
+          renderProfile();
+        } else {
+          currentTab = "home";
+          renderFeed();
+        }
+      }
+
+      window.switchTab = function (tabName) {
+        currentTab = tabName || "home";
+        renderCurrentTab();
       };
 
-      const profilePanel = document.getElementById("profilePanel");
-      const nameInput = document.getElementById("profileNameInput");
-      nameInput.value = state.userName;
+      window.zmPromptStoryMusic = promptStoryMusic;
+      window.zmPromptMediaTrack = promptMediaTrack;
+      window.zmFollowUser = followUser;
+      window.zmLikePost = likePost;
+      window.zmAddComment = addComment;
+      window.zmRunPostAiIdea = runPostAiIdea;
+      window.zmToggleSaveReel = toggleSaveReel;
 
-      document.getElementById("toggleProfileBtn").onclick = () => {
-        profilePanel.style.display = profilePanel.style.display === "none" ? "block" : "none";
-        renderActivity();
-      };
-
-      document.getElementById("saveProfileBtn").onclick = () => {
-        const val = (nameInput.value || "").trim();
-        if (!val) return;
-        state.userName = val;
-        saveState();
-        window.logZmActivity(`प्रोफ़ाइल नाम बदलकर "${val}" किया गया`);
-      };
-
-      document.getElementById("searchInput").oninput = renderFeed;
-
-      renderFeed();
-      renderActivity();
+      document.addEventListener("DOMContentLoaded", function () {
+        const searchEl = document.getElementById("zmSearchInput");
+        const clearBtn = document.getElementById("zmClearSearchBtn");
+        if (searchEl) {
+          searchEl.addEventListener("input", function () {
+            if (currentTab !== "home") {
+              currentTab = "home";
+              updateNavState();
+            }
+            renderFeed();
+          });
+        }
+        if (clearBtn && searchEl) {
+          clearBtn.addEventListener("click", function () {
+            searchEl.value = "";
+            renderFeed();
+          });
+        }
+        renderCurrentTab();
+      });
     })();
   </script>
 </body>
