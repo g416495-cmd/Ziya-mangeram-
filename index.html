@@ -908,6 +908,42 @@
 
       });
     })();
+document.addEventListener("change", function (e) {
+  if (!e.target || e.target.id !== "zmStoryFileInput") return;
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    const storageKey = "ziyamangram_unified_state_v1";
+    try {
+      const raw = localStorage.getItem(storageKey);
+      const st = raw ? JSON.parse(raw) : null;
+      if (st && Array.isArray(st.stories) && st.stories.length) {
+        st.stories[0].image = String(reader.result || "");
+        st.stories[0].label = "✓";
+        localStorage.setItem(storageKey, JSON.stringify(st));
+        location.reload();
+      }
+    } catch (err) {}
+  };
+  reader.readAsDataURL(file);
+});
+
+const prevStoryHandler = window.zmPromptStoryMusic;
+window.zmPromptStoryMusic = function (storyId) {
+  if (storyId === "s1") {
+    const inp = document.getElementById("zmStoryFileInput");
+    if (inp) {
+      inp.value = "";
+      inp.click();
+      return;
+    }
+  }
+  if (typeof prevStoryHandler === "function") {
+    prevStoryHandler(storyId);
+  }
+};
+
   </script>
 </body>
 </html>
